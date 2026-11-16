@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Defense Presentation | Beyond Accuracy</title>
+<style>
+@page { size: 13.333in 7.5in; margin:0; }
+:root { --navy:#12305a; --blue:#2a78d6; --orange:#eb6834; --ink:#1d2433; --muted:#667085; --line:#d9dee8; --tint:#f3f6fb; }
+* { box-sizing:border-box; } body { margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.slide { width:13.333in; height:7.5in; padding:.55in .72in; position:relative; break-after:page; page-break-after:always; overflow:hidden; background:#fff; }
+.slide + .slide { page-break-before:always; break-before:page; }
+.slide.dark { background:var(--navy); color:#fff; } .slide.dark:after { content:""; position:absolute; width:4.7in; height:4.7in; right:-1.3in; bottom:-2.3in; border:1.0in solid rgba(255,255,255,.07); border-radius:50%; }
+.top { color:var(--orange); font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; } h1 { margin:.18in 0 .14in; color:var(--navy); font-size:34px; line-height:1.13; max-width:10.8in; } .dark h1 { color:#fff; } h2 { margin:.12in 0 .18in; color:var(--navy); font-size:25px; } .dark h2 { color:#fff; }
+.sub { color:var(--muted); font:18px/1.35 Georgia,serif; max-width:10.5in; } .dark .sub { color:#d5e0ef; }
+.rule { width:.55in; height:5px; background:var(--orange); margin:.28in 0; } .meta { position:absolute; bottom:.58in; left:.72in; color:var(--muted); font-size:14px; line-height:1.6; } .dark .meta { color:#c7d5e7; }
+.footer { position:absolute; bottom:.2in; left:.72in; right:.72in; border-top:1px solid var(--line); padding-top:7px; color:var(--muted); font-size:10px; } .dark .footer { border-color:rgba(255,255,255,.25); color:#b9c9de; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:.3in; } .cols3 { display:grid; grid-template-columns:repeat(3,1fr); gap:.2in; }
+.card { border:1px solid var(--line); border-top:5px solid var(--blue); border-radius:2px; padding:.16in .2in; background:#fff; } .card.orange { border-top-color:var(--orange); } .card.green { border-top-color:#2e9e6b; } .card h3 { margin:0 0 7px; font-size:16px; color:var(--navy); } .card p { margin:0; color:var(--muted); font:13px/1.4 Arial; }
+.big { font-size:33px; font-weight:700; color:var(--navy); } .metric { font-size:12px; color:var(--muted); line-height:1.35; } .callout { background:var(--tint); border-left:5px solid var(--blue); padding:.18in .22in; font-size:16px; line-height:1.42; } .warn { background:#fff4ed; border-left-color:var(--orange); }
+ul { margin:.05in 0; padding-left:.25in; font-size:16px; line-height:1.55; } li { margin-bottom:5px; } p { font-size:16px; line-height:1.45; margin:.05in 0 .12in; }
+table { border-collapse:collapse; width:100%; font-size:13px; } th { background:var(--navy); color:#fff; text-align:left; padding:8px; } td { padding:7px 8px; border-bottom:1px solid var(--line); } tr.highlight td { background:#fff2eb; font-weight:700; } .right { text-align:right; }
+img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border:1px solid var(--line); } .caption { color:var(--muted); font-size:11px; margin-top:5px; }
+.barrow { display:grid; grid-template-columns:1.6in 1fr .65in; gap:8px; align-items:center; margin:9px 0; font-size:13px; } .barbg { height:16px; background:#e9eef6; } .bar { height:16px; background:var(--blue); } .bar.orange { background:var(--orange); } .bar.green { background:#2e9e6b; }
+.steps { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:.25in; } .step { background:var(--tint); padding:12px 10px; border-top:4px solid var(--blue); min-height:1.1in; } .step b { display:block; color:var(--navy); margin-bottom:5px; font-size:13px; } .step span { color:var(--muted); font-size:12px; line-height:1.3; }
+.tiny { font-size:11px; color:var(--muted); } .twofig { display:grid; grid-template-columns:1fr 1fr; gap:.2in; align-items:center; }
+</style>
+</head>
+<body>
+<section class="slide dark">
+  <div class="top">Thesis Proposal · Defense Presentation</div>
+  <h1>Beyond Accuracy:<br>An Interpretable and Uncertainty-Aware Ensemble for Postpartum Anxiety Screening</h1>
+  <div class="rule"></div><div class="sub">A leakage-aware study of hybrid ensemble learning, explainable AI and duplicate-aware validation</div>
+  <div class="meta"><b>Abdur Rahman</b><br>[Department] · [University Name]<br>Supervisor: [Supervisor Name] · November 2026</div>
+  <div class="footer">Research scope: self-reported screening label, not clinical diagnosis</div>
+</section>
+
+<section class="slide">
+  <div class="top">01 · Motivation</div><h2>Why “high accuracy” is not enough</h2>
+  <div class="cols">
+    <div><div class="callout warn"><b>Risk 1 · Optimistic validation</b><br>Repeated questionnaire-answer patterns can appear in both training and test sets.</div><div class="callout"><b>Risk 2 · Opaque predictions</b><br>A sensitive health-screening model needs explanations that can be inspected.</div></div>
+    <div><div class="callout"><b>Risk 3 · Overconfident probabilities</b><br>A class label without uncertainty can be misleading at the individual level.</div><div class="callout"><b>Research need</b><br>Evaluate performance, robustness, explanation quality and uncertainty together.</div></div>
+  </div>
+  <p style="margin-top:.35in">The proposed thesis is therefore framed as a <b>trustworthy evaluation study</b>, not as a clinical deployment study.</p>
+  <div class="footer">The project’s central methodological issue: random-split performance may measure memorisation of repeated patterns.</div>
+</section>
+
+<section class="slide">
+  <div class="top">02 · Research gap</div><h2>What this study adds</h2>
+  <div class="cols3">
+    <div class="card"><h3>Validation</h3><p>Standard stratified CV is reported beside grouped CV where complete answer patterns cannot cross the split.</p></div>
+    <div class="card orange"><h3>Explainability</h3><p>SHAP and LIME are compared using agreement, faithfulness, stability and runtime.</p></div>
+    <div class="card green"><h3>Uncertainty</h3><p>Calibration, conformal prediction and a counterfactual example supplement point predictions.</p></div>
+  </div>
+  <div class="callout" style="margin-top:.35in"><b>Contribution:</b> a reproducible, leakage-aware framework for small tabular health-survey research.</div>
+</section>
+
+<section class="slide">
+  <div class="top">03 · Research design</div><h2>Question, hypotheses and evaluation</h2>
+  <div class="callout"><b>Primary question:</b> Can a hybrid stacking ensemble provide competitive and interpretable screening while maintaining calibrated uncertainty and robustness to repeated answer patterns?</div>
+  <div class="cols" style="margin-top:.2in">
+    <div><h3 style="color:var(--navy)">Hypotheses</h3><ul><li>Nonlinear ensembles outperform logistic regression.</li><li>Grouped validation lowers estimated performance.</li><li>SHAP and LIME agree globally more than per person.</li><li>Conformal prediction approaches 95% coverage.</li></ul></div>
+    <div><h3 style="color:var(--navy)">Primary measures</h3><ul><li>Accuracy with balanced accuracy, F1 and ROC-AUC.</li><li>Brier score and calibration.</li><li>Bootstrap CI and paired statistical tests.</li><li>Grouped-CV performance on unseen patterns.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="top">04 · Data</div><h2>Dataset and data-quality safeguards</h2>
+  <div class="cols3">
+    <div class="card"><div class="big">1,503</div><div class="metric">responses<br>11 columns</div></div>
+    <div class="card orange"><div class="big">27</div><div class="metric">missing cells<br>retained as “No answer”</div></div>
+    <div class="card green"><div class="big">1,177</div><div class="metric">rows repeating an earlier answer pattern</div></div>
+  </div>
+  <div class="cols" style="margin-top:.28in">
+    <div><h3 style="color:var(--navy)">Target</h3><p>Self-reported <b>Feeling anxious</b> (Yes / No).</p><h3 style="color:var(--navy)">Predictors</h3><p>Age band and other questionnaire responses; timestamp removed.</p></div>
+    <div><div class="callout warn"><b>Ethical boundary</b><br>The label is not a clinical diagnosis. The suicide-related item requires privacy safeguards and no individual-level publication.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="top">05 · Method</div><h2>Leakage-aware modelling pipeline</h2>
+  <div class="steps">
+    <div class="step"><b>1 · Inspect</b><span>Target, missingness, duplicates, balance and groups.</span></div>
+    <div class="step"><b>2 · Split</b><span>Stratified 80/20 split; test set touched once.</span></div>
+    <div class="step"><b>3 · Pipeline</b><span>Encoding and transformations fit inside folds.</span></div>
+    <div class="step"><b>4 · Compare</b><span>Same folds and tuning budget for all models.</span></div>
+    <div class="step"><b>5 · Stress-test</b><span>Grouped CV, XAI, uncertainty and age checks.</span></div>
+  </div>
+  <div class="callout" style="margin-top:.35in"><b>Candidate models:</b> logistic regression · random forest · XGBoost · LightGBM · CatBoost · MLP · proposed Hybrid Stack.</div>
+</section>
+
+<section class="slide">
+  <div class="top">06 · Preliminary results</div><h2>Model competition under the random-split protocol</h2>
+  <div class="barrow"><span>CatBoost</span><div class="barbg"><div class="bar green" style="width:100%"></div></div><b>100.00%</b></div>
+  <div class="barrow"><span>Random Forest</span><div class="barbg"><div class="bar" style="width:99.34%"></div></div><b>99.34%</b></div>
+  <div class="barrow"><span>Hybrid Stack</span><div class="barbg"><div class="bar orange" style="width:98.67%"></div></div><b>98.67%</b></div>
+  <div class="barrow"><span>MLP</span><div class="barbg"><div class="bar" style="width:98.67%"></div></div><b>98.67%</b></div>
+  <div class="barrow"><span>LightGBM</span><div class="barbg"><div class="bar" style="width:97.67%"></div></div><b>97.67%</b></div>
+  <div class="barrow"><span>XGBoost</span><div class="barbg"><div class="bar" style="width:97.01%"></div></div><b>97.01%</b></div>
+  <div class="barrow"><span>Logistic Regression</span><div class="barbg"><div class="bar" style="width:81.73%"></div></div><b>81.73%</b></div>
+  <p class="tiny">Hybrid Stack: 98.67% accuracy, 98.97% F1, ROC-AUC 1.000; 95% bootstrap CI 97.34–99.67%.</p>
+</section>
+
+<section class="slide">
+  <div class="top">07 · Core validity finding</div><h2>Performance falls on unseen answer patterns</h2>
+  <div class="twofig"><img class="chart" src="file:///Volumes/Fullstack/Github/research-projects/01-postpartum-anxiety-xai-hybrid/results/fig21_standard_vs_grouped_cv.png"><div><div class="big">98.0% → 84.7%</div><p>Hybrid Stack accuracy from standard CV to grouped CV.</p><div class="callout warn"><b>Interpretation:</b> the random-split estimate is optimistic because 1,177 rows repeat an earlier pattern.</div><p class="tiny">This is the most important limitation and should be stated before the headline accuracy.</p></div></div>
+</section>
+
+<section class="slide">
+  <div class="top">08 · Explainability</div><h2>SHAP and LIME: agreement, not equivalence</h2>
+  <div class="cols">
+    <div><img class="chart" src="file:///Volumes/Fullstack/Github/research-projects/01-postpartum-anxiety-xai-hybrid/results/fig16_shap_vs_lime.png"></div>
+    <div><div class="cols3"><div class="card"><div class="big">0.917</div><div class="metric">global rank correlation</div></div><div class="card orange"><div class="big">71%</div><div class="metric">same top question per person</div></div><div class="card green"><div class="big">5×</div><div class="metric">LIME faster per person</div></div></div><div class="callout" style="margin-top:.22in"><b>Finding:</b> both methods identify “Feeling of guilt” as the leading question, but individual explanations differ. SHAP is more faithful in deletion tests.</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="top">09 · Uncertainty and subgroup checks</div><h2>From a label to a cautious prediction</h2>
+  <div class="cols3">
+    <div class="card"><div class="big">97.01%</div><div class="metric">conformal coverage at a 95% target</div></div>
+    <div class="card orange"><div class="big">0.006</div><div class="metric">Hybrid Stack Brier score</div></div>
+    <div class="card green"><div class="big">94.87–100%</div><div class="metric">observed accuracy range across age bands</div></div>
+  </div>
+  <div class="callout warn" style="margin-top:.3in"><b>Do not over-interpret:</b> conformal coverage is internal to this dataset; age groups are small and descriptive; the counterfactual is associative, not causal.</div>
+</section>
+
+<section class="slide">
+  <div class="top">10 · Limitations and ethics</div><h2>What the study cannot claim</h2>
+  <div class="cols">
+    <ul><li>No external validation cohort.</li><li>Dataset provenance and collection process are incompletely documented.</li><li>Self-reported target is not a clinical diagnosis.</li><li>Repeated patterns limit generalisation to novel respondents.</li></ul>
+    <ul><li>No individual diagnosis, triage or treatment recommendation.</li><li>Protect suicide-related responses; do not publish row-level data.</li><li>Obtain institutional ethics review before any future real-world study.</li><li>Report statistically indistinguishable and weakened findings.</li></ul>
+  </div>
+  <div class="callout" style="margin-top:.3in"><b>Responsible claim:</b> the project evaluates trustworthy modelling practices for a public survey dataset; it does not establish clinical utility.</div>
+</section>
+
+<section class="slide">
+  <div class="top">11 · Deliverables and timeline</div><h2>Research work plan</h2>
+  <div class="steps">
+    <div class="step"><b>Protocol</b><span>Confirm proposal, hypotheses, ethics and metadata.</span></div>
+    <div class="step"><b>Reproduce</b><span>Run notebook in a clean pinned environment.</span></div>
+    <div class="step"><b>Analyse</b><span>Complete validation, XAI and uncertainty checks.</span></div>
+    <div class="step"><b>Write</b><span>Thesis chapters, tables, figures and limitations.</span></div>
+    <div class="step"><b>Defend</b><span>Supervisor review, final verification and submission.</span></div>
+  </div>
+  <div class="cols" style="margin-top:.32in"><div class="card"><h3>Primary output</h3><p>Reproducible research thesis and verified result tables.</p></div><div class="card orange"><h3>Secondary output</h3><p>Professional explanation and uncertainty evaluation for model comparison.</p></div></div>
+</section>
+
+<section class="slide dark">
+  <div class="top">12 · Closing</div><h1>Beyond accuracy,<br>toward evidence we can inspect.</h1>
+  <div class="sub">The thesis asks not only “How accurate is the model?” but also:</div>
+  <ul style="margin-top:.25in; color:#e7eef8"><li>Does it generalise beyond repeated patterns?</li><li>Can we understand its individual predictions?</li><li>Does it communicate uncertainty responsibly?</li></ul>
+  <div class="rule"></div><div class="meta"><b>Thank you</b><br>Questions and discussion</div>
+  <div class="footer">Abdur Rahman · [University Name] · Proposed title: Beyond Accuracy: An Interpretable and Uncertainty-Aware Ensemble for Postpartum Anxiety Screening</div>
+</section>
+</body>
+</html>
