@@ -4,181 +4,110 @@
 <meta charset="utf-8">
 <title>Research Proposal | Interpretable Postpartum Anxiety Screening</title>
 <style>
-@page { size: A4; margin: 22mm 21mm 21mm; @bottom-center { content: counter(page); font: 9pt Arial; color:#667085; } }
+@page { size:A4; margin:20mm 21mm 20mm; @bottom-center { content:counter(page); font:9pt Arial; color:#667085; } }
 :root { --navy:#12305a; --blue:#2a78d6; --orange:#eb6834; --ink:#1d2433; --muted:#59657a; --line:#d9dee8; --tint:#f3f6fb; }
 * { box-sizing:border-box; } body { margin:0; color:var(--ink); font:10.4pt/1.5 Georgia,serif; }
-h1,h2,h3,th,dt,.kicker,.meta,.label,.tag { font-family:Arial,sans-serif; }
-.cover { page:cover; height:254mm; margin:-22mm -21mm -21mm; padding:45mm 25mm 22mm; background:var(--navy); color:#fff; position:relative; }
+h1,h2,h3,th,dt,.kicker,.meta,.label { font-family:Arial,sans-serif; }
+.cover { page:cover; height:257mm; margin:-20mm -21mm -20mm; padding:43mm 25mm 20mm; background:var(--navy); color:#fff; position:relative; }
 .cover:after { content:""; position:absolute; width:95mm; height:95mm; right:-28mm; bottom:-25mm; border:18mm solid rgba(255,255,255,.07); border-radius:50%; }
 .kicker { color:#a9cff7; font-weight:700; letter-spacing:.18em; text-transform:uppercase; font-size:9pt; }
-.cover h1 { font-size:30pt; line-height:1.12; margin:13mm 0 6mm; max-width:155mm; }
+.cover h1 { font-size:29pt; line-height:1.12; margin:12mm 0 6mm; max-width:155mm; }
 .cover .subtitle { color:#e7eef8; font-size:14pt; max-width:145mm; }
-.rule { width:27mm; height:1.3mm; background:var(--orange); margin:11mm 0; }
+.rule { width:27mm; height:1.3mm; background:var(--orange); margin:10mm 0; }
 .meta { color:#c8d6e8; font-size:10pt; line-height:1.8; }
-.cover .footer { position:absolute; left:25mm; right:25mm; bottom:20mm; border-top:1px solid rgba(255,255,255,.3); padding-top:4mm; color:#c8d6e8; font:9pt Arial; }
-.page { break-before:page; } h2 { color:var(--navy); border-top:1.2mm solid var(--navy); padding-top:4mm; margin:7mm 0 3mm; font-size:17pt; } h3 { color:var(--navy); margin:5mm 0 1.5mm; font-size:12pt; }
+.cover .footer { position:absolute; left:25mm; right:25mm; bottom:18mm; border-top:1px solid rgba(255,255,255,.3); padding-top:4mm; color:#c8d6e8; font:9pt Arial; }
+.page { break-before:page; } h2 { color:var(--navy); border-top:1.2mm solid var(--navy); padding-top:4mm; margin:5mm 0 3mm; font-size:17pt; } h3 { color:var(--navy); margin:4mm 0 1.5mm; font-size:12pt; }
 p { margin:0 0 3mm; text-align:justify; } ul,ol { margin:1mm 0 4mm; padding-left:7mm; } li { margin-bottom:1.5mm; }
 .box { background:var(--tint); border-left:1.2mm solid var(--blue); padding:4mm 5mm; margin:4mm 0 5mm; break-inside:avoid; } .box.warn { background:#fff5ef; border-left-color:var(--orange); }
 .label { color:var(--orange); text-transform:uppercase; letter-spacing:.13em; font-weight:700; font-size:8pt; }
 .grid { display:grid; grid-template-columns:1fr 1fr; gap:4mm; } .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; }
 .card { border:1px solid var(--line); padding:3mm 4mm; break-inside:avoid; } .card b { color:var(--navy); font-family:Arial; }
-table { width:100%; border-collapse:collapse; margin:3mm 0 5mm; font:9pt/1.35 Arial,sans-serif; } th { color:var(--navy); text-align:left; border-top:1.2px solid var(--navy); border-bottom:1px solid var(--navy); padding:2mm; } td { padding:1.7mm 2mm; border-bottom:.6px solid var(--line); vertical-align:top; } tr:last-child td { border-bottom:1.2px solid var(--navy); } .r { text-align:right; } .hl td { background:#fff5ef; font-weight:700; }
+table { width:100%; border-collapse:collapse; margin:3mm 0 5mm; font:9pt/1.35 Arial,sans-serif; } th { color:var(--navy); text-align:left; border-top:1.2px solid var(--navy); border-bottom:1px solid var(--navy); padding:2mm; } td { padding:1.7mm 2mm; border-bottom:.6px solid var(--line); vertical-align:top; } tr:last-child td { border-bottom:1.2px solid var(--navy); } .r { text-align:right; }
 .small { color:var(--muted); font:8.7pt/1.4 Arial,sans-serif; } .refs { font-size:9pt; } .refs li { margin-bottom:2mm; }
-.signature { margin-top:17mm; display:grid; grid-template-columns:1fr 1fr; gap:18mm; font:9pt Arial; } .signature div { border-top:1px solid #667085; padding-top:2mm; }
-figure { margin:4mm 0 6mm; text-align:center; break-inside:avoid; } figure img { max-width:100%; max-height:72mm; border:1px solid var(--line); } figcaption { color:var(--muted); font:8.5pt Arial; text-align:left; margin-top:1.5mm; }
-@page cover { margin:0; @bottom-center { content:none; } }
+.signature { margin-top:12mm; display:grid; grid-template-columns:1fr 1fr; gap:18mm; font:9pt Arial; } .signature div { border-top:1px solid #667085; padding-top:2mm; }
 </style>
 </head>
 <body>
 <section class="cover">
-  <div class="kicker">Research Proposal</div>
-  <h1>Beyond Accuracy: An Interpretable and Uncertainty-Aware Ensemble for Postpartum Anxiety Screening</h1>
-  <div class="subtitle">A leakage-aware machine-learning study using questionnaire data, explainable AI, conformal prediction and duplicate-aware validation</div>
-  <div class="rule"></div>
-  <div class="meta"><b>Prepared by:</b> Abdur Rahman<br><b>Programme:</b> [Programme / Department]<br><b>Institution:</b> [University Name]<br><b>Supervisor:</b> [Supervisor Name]<br><b>Version:</b> Research proposal for thesis approval · November 2026</div>
-  <div class="footer">For academic review and thesis approval · The model is a research instrument, not a clinical diagnostic tool.</div>
+<div class="kicker">Research Proposal</div>
+<h1>Beyond Accuracy: An Interpretable and Uncertainty-Aware Ensemble for Postpartum Anxiety Screening</h1>
+<div class="subtitle">A leakage-aware machine-learning study using questionnaire data, explainable AI, conformal prediction and duplicate-aware validation</div>
+<div class="rule"></div>
+<div class="meta"><b>Prepared by:</b> Abdur Rahman<br><b>Programme:</b> [Programme / Department]<br><b>Institution:</b> [University Name]<br><b>Supervisor:</b> [Supervisor Name]<br><b>Date:</b> November 2026</div>
+<div class="footer">Proposal for thesis approval · The proposed model will be a research instrument, not a clinical diagnostic tool.</div>
 </section>
 
-<section class="page">
-<div class="label">01 · Executive summary</div>
-<h2>Abstract</h2>
-<p>Postpartum mental-health screening can benefit from computational tools that are accurate, transparent and appropriately cautious. This proposal presents a reproducible study of machine-learning models for screening a self-reported “Feeling anxious” response from questionnaire answers in the public PostPartum Depression dataset. The central contribution is not a claim of clinical diagnosis or record-setting accuracy. Instead, the study evaluates whether a hybrid stacking ensemble can provide competitive discrimination while making its predictions understandable, calibrated and robust to repeated answer patterns.</p>
-<p>Seven models will be compared under a common evaluation protocol: logistic regression, random forest, XGBoost, LightGBM, CatBoost, a multilayer perceptron and a proposed Hybrid Stack. Preprocessing will be fitted inside pipelines. Standard stratified validation will be reported alongside grouped validation that prevents identical answer patterns from appearing in both training and validation folds. SHAP and LIME will be compared using agreement, faithfulness, stability and computational cost. Calibration, conformal prediction, counterfactual explanation and age-group performance will provide additional trustworthy-AI checks.</p>
-<div class="box warn"><b>Scope safeguard.</b> The target is a single self-reported questionnaire answer, not a validated clinical diagnosis. Results will be described as screening-model evidence on this dataset and will not be used to recommend individual care.</div>
-<h3>Keywords</h3><p class="small">postpartum anxiety screening; explainable artificial intelligence; stacking ensemble; SHAP; LIME; conformal prediction; duplicate-aware validation; trustworthy machine learning</p>
+<section class="page"><div class="label">01 · Title</div><h2>Research title</h2>
+<div class="box"><b>Beyond Accuracy: An Interpretable and Uncertainty-Aware Ensemble for Postpartum Anxiety Screening</b></div>
+<p>This title will identify the research context, the modelling contribution and the study’s focus on explanation and uncertainty without implying diagnosis, causality or clinical deployment.</p></section>
 
-<h2>Proposed title</h2>
-<div class="box"><b>Beyond Accuracy: An Interpretable and Uncertainty-Aware Ensemble for Postpartum Anxiety Screening</b><br><span class="small">The title identifies the clinical context, the modelling contribution, and the study’s emphasis on explanation and uncertainty without implying diagnosis or causality.</span></div>
-</section>
+<section class="page"><div class="label">02 · Abstract</div><h2>Abstract</h2>
+<p><b>Background:</b> Questionnaire-based postpartum mental-health screening may benefit from machine-learning tools, but high accuracy alone will not establish generalisability or trustworthiness. Repeated answer patterns, incomplete documentation and self-reported labels may produce optimistic estimates. <b>Problem:</b> Existing analyses of similar public survey data will often emphasise a single score without jointly evaluating duplicate-aware validation, explanation quality and predictive uncertainty. <b>Objective:</b> This study will evaluate whether an interpretable hybrid stacking ensemble can provide competitive screening performance while remaining robust and appropriately cautious. <b>Methodology:</b> The study will compare logistic regression, random forest, XGBoost, LightGBM, CatBoost, a multilayer perceptron and a proposed Hybrid Stack on the Kaggle PostPartum Depression dataset. Preprocessing will be fitted inside pipelines. Standard stratified cross-validation will be compared with grouped validation by complete answer pattern. SHAP and LIME will be evaluated using agreement, faithfulness, stability and runtime. Calibration, conformal prediction, counterfactual explanation and age-band checks will supplement discrimination metrics. <b>Outcome:</b> The study will produce a reproducible assessment of performance under familiar and novel answer patterns, together with transparent explanations and uncertainty estimates. It will report limitations explicitly and will not treat the self-reported target as a clinical diagnosis.</p>
+<p class="small"><b>Keywords:</b> postpartum anxiety screening; explainable AI; stacking ensemble; SHAP; LIME; conformal prediction; duplicate-aware validation</p></section>
 
-<section class="page">
-<div class="label">02 · Background and rationale</div>
-<h2>Problem statement</h2>
-<p>Questionnaire-based postpartum mental-health studies frequently report high classification accuracy, but accuracy alone does not establish that a model will generalise to new respondents. Public survey datasets may contain repeated answer patterns, incomplete documentation and self-reported labels. A random split can therefore place near-identical records in both training and test sets, producing an optimistic estimate. In addition, a black-box prediction is difficult to scrutinise in a sensitive health context, while an uncalibrated probability can encourage overconfidence.</p>
-<p>This project addresses these concerns through a single, integrated evaluation: performance comparison, leakage-aware validation, explanation quality, uncertainty quantification and subgroup checks. The study will preserve the raw data, document assumptions, pre-specify the evaluation plan and report both strong and weakened interpretations.</p>
-<h2>Research gap</h2>
-<div class="grid">
-<div class="card"><b>Performance gap</b><br>Published work on similar questionnaire data often emphasises a single accuracy value without duplicate analysis or external validation.</div>
-<div class="card"><b>Interpretability gap</b><br>Explanations are often shown but not evaluated against measurable faithfulness, stability and agreement criteria.</div>
-<div class="card"><b>Uncertainty gap</b><br>Point predictions do not communicate when the model should be cautious or abstain from a single answer.</div>
-<div class="card"><b>Evaluation gap</b><br>Model differences require repeated validation and paired statistical comparisons rather than one lucky split.</div>
-</div>
-<h2>Significance</h2>
-<p>The expected contribution is a transparent evaluation framework for small, tabular, health-related survey data. The work may help researchers distinguish memorisation of repeated response patterns from performance on genuinely novel patterns, and may clarify when SHAP and LIME provide similar or different evidence. The outcome is methodological rather than clinical: a reproducible way to assess trustworthy screening models before any real-world deployment is considered.</p>
-</section>
+<section class="page"><div class="label">03 · Introduction</div><h2>Introduction</h2>
+<p>Postpartum mental-health symptoms can be screened through questionnaire responses, creating an opportunity to study accessible computational decision-support methods. Machine-learning models may capture nonlinear relationships among survey answers, yet a high score can be misleading when records are repeated or when validation does not reflect the intended use case.</p>
+<p>This proposal will therefore treat accuracy as one part of a broader evidence package. It will examine whether predictions can be explained, whether probabilities are calibrated, and whether performance remains credible when identical answer patterns are separated between training and validation. The study will be methodological and exploratory, not a clinical effectiveness trial.</p></section>
 
-<section class="page">
-<div class="label">03 · Questions and hypotheses</div>
-<h2>Research question</h2>
-<div class="box"><b>Primary question:</b> Can a hybrid stacking ensemble provide competitive and interpretable screening of self-reported postpartum anxiety while maintaining calibrated uncertainty and robustness to repeated questionnaire-answer patterns?</div>
-<h3>Secondary questions</h3>
-<ol>
-<li>How does the proposed Hybrid Stack compare with linear, tree-based and neural baselines under the same validation budget?</li>
-<li>How much does performance change when answer-pattern groups are kept separate between training and validation?</li>
-<li>Do SHAP and LIME agree on important questions, and which method is more faithful, stable and efficient?</li>
-<li>Can conformal prediction provide useful prediction sets at a pre-specified coverage target?</li>
-<li>Does performance vary materially across the available age bands?</li>
-</ol>
-<h2>Pre-specified hypotheses</h2>
-<table><thead><tr><th>ID</th><th>Hypothesis</th><th>Evaluation</th></tr></thead><tbody>
-<tr><td>H1</td><td>Nonlinear ensembles and the Hybrid Stack will outperform logistic regression on the primary discrimination metric.</td><td>Repeated stratified CV; paired tests with multiplicity correction.</td></tr>
-<tr><td>H2</td><td>Grouped validation by complete answer pattern will yield lower performance than a standard random split.</td><td>Compare standard and grouped CV accuracy and balanced accuracy.</td></tr>
-<tr><td>H3</td><td>SHAP and LIME will agree on broad feature importance but may differ for individual respondents.</td><td>Global/per-person rank agreement, direction agreement and deletion-based faithfulness.</td></tr>
-<tr><td>H4</td><td>Conformal prediction will achieve coverage close to the pre-specified 95% target.</td><td>Observed coverage and prediction-set size on held-out data.</td></tr>
-</tbody></table>
-<p class="small">The hypotheses are comparative and methodological. They do not assert that any questionnaire item causes anxiety or that the model is clinically valid.</p>
-</section>
+<section class="page"><div class="label">04 · Problem</div><h2>Problem statement</h2>
+<p>The public dataset contains repeated questionnaire-answer patterns and incompletely documented provenance. A random split may place a respondent’s identical pattern in both training and test data, allowing a model to perform well without demonstrating performance on a genuinely new pattern. In a sensitive health context, black-box predictions and unqualified probabilities will also be difficult to scrutinise.</p>
+<div class="box warn"><b>Core problem:</b> the apparent predictive performance of a postpartum-anxiety screening model may be optimistic, insufficiently explained and overconfident unless validation and uncertainty are examined together.</div>
+<p>The proposed research will address this problem by comparing standard and duplicate-aware validation, measuring explanation behaviour, and reporting uncertainty and limitations alongside performance.</p></section>
 
-<section class="page">
-<div class="label">04 · Data and methodology</div>
-<h2>Data source and data card</h2>
-<table><tbody>
-<tr><th>Source</th><td>Kaggle, <i>PostPartum Depression</i>, uploader parvezalmuqtadir2348; dataset page: kaggle.com/datasets/parvezalmuqtadir2348/postpartum-depression</td></tr>
-<tr><th>Observed data</th><td>1,503 responses; 11 columns including timestamp, age band and nine survey items.</td></tr>
-<tr><th>Target</th><td><code>Feeling anxious</code>, treated as a binary self-reported screening label.</td></tr>
-<tr><th>Missingness</th><td>27 cells across questionnaire variables; missing answers are retained as an explicit “No answer” category.</td></tr>
-<tr><th>Known issue</th><td>1,177 rows repeat an earlier answer pattern; only 326 patterns are unique.</td></tr>
-<tr><th>Ethical sensitivity</th><td>Self-reported mental-health information includes a suicide-related item; the raw data remain read-only and the model is not for individual clinical use.</td></tr>
-</tbody></table>
-<h2>Analysis plan</h2>
-<ol>
-<li><b>Pre-specification and inspection:</b> record the question, hypotheses, target, class balance, duplicates, missingness and available grouping structure before fitting models.</li>
-<li><b>Split and preprocessing:</b> use a stratified 80/20 split for the primary protocol; fit imputation/encoding/scaling only inside model pipelines.</li>
-<li><b>Baselines and candidates:</b> include a majority-class baseline, logistic regression, random forest, XGBoost, LightGBM, CatBoost and MLP. Combine selected learners using out-of-fold stacking with a logistic meta-learner.</li>
-<li><b>Validation:</b> use repeated/10-fold stratified CV on training data, then evaluate the held-out test set once. Add grouped CV by complete answer pattern to estimate performance on unseen patterns.</li>
-<li><b>Inference:</b> report accuracy, balanced accuracy, F1, ROC-AUC, Brier score and confidence intervals. Use Friedman, corrected pairwise tests and McNemar tests where appropriate.</li>
-<li><b>Trustworthy AI:</b> compare SHAP and LIME; evaluate calibration, conformal coverage, a counterfactual example and accuracy by age band.</li>
-</ol>
-<h2>Primary metric</h2>
-<p>The primary comparison metric is cross-validated accuracy, accompanied by balanced accuracy, F1, ROC-AUC and Brier score. Because the target is not perfectly balanced and the study concerns risk screening, no single metric will be treated as sufficient evidence.</p>
-</section>
+<section class="page"><div class="label">05 · Objectives</div><h2>Objectives</h2>
+<h3>General objective</h3><p>To evaluate an interpretable and uncertainty-aware hybrid ensemble for screening a self-reported “Feeling anxious” response from questionnaire data.</p>
+<h3>Specific objectives</h3><ol>
+<li>To compare seven candidate models under a common preprocessing, validation and tuning protocol.</li>
+<li>To estimate performance under a standard stratified protocol and a duplicate-aware grouped protocol.</li>
+<li>To compare SHAP and LIME using global agreement, per-person agreement, faithfulness, stability and runtime.</li>
+<li>To assess calibration and conformal prediction coverage at a pre-specified target.</li>
+<li>To describe performance across available age bands without making causal or definitive fairness claims.</li>
+<li>To establish whether the results support research screening experiments only, rather than clinical deployment.</li>
+</ol></section>
 
-<section class="page">
-<div class="label">05 · Preliminary evidence</div>
-<h2>Results already available in the project</h2>
-<p>The existing analysis provides a feasibility basis for the proposed thesis. These values are preliminary project results, not evidence of clinical deployment.</p>
-<table><thead><tr><th>Model</th><th class="r">10-fold CV accuracy</th><th class="r">Test accuracy</th><th class="r">F1</th><th class="r">ROC-AUC</th></tr></thead><tbody>
-<tr><td>CatBoost</td><td class="r">98.25%</td><td class="r">100.00%</td><td class="r">100.00%</td><td class="r">1.000</td></tr>
-<tr><td>Random Forest</td><td class="r">97.92%</td><td class="r">99.34%</td><td class="r">99.49%</td><td class="r">1.000</td></tr>
-<tr class="hl"><td>Hybrid Stack (proposed)</td><td class="r">98.00%</td><td class="r">98.67%</td><td class="r">98.97%</td><td class="r">1.000</td></tr>
-<tr><td>MLP Neural Net</td><td class="r">97.59%</td><td class="r">98.67%</td><td class="r">98.97%</td><td class="r">0.997</td></tr>
-<tr><td>LightGBM</td><td class="r">98.08%</td><td class="r">97.67%</td><td class="r">98.18%</td><td class="r">1.000</td></tr>
-<tr><td>XGBoost</td><td class="r">97.83%</td><td class="r">97.01%</td><td class="r">97.65%</td><td class="r">0.995</td></tr>
-<tr><td>Logistic Regression</td><td class="r">82.70%</td><td class="r">81.73%</td><td class="r">86.35%</td><td class="r">0.895</td></tr>
-</tbody></table>
-<div class="grid3">
-<div class="card"><b>98.67%</b><br><span class="small">Hybrid test accuracy<br>95% CI: 97.34–99.67%</span></div>
-<div class="card"><b>84.7%</b><br><span class="small">Hybrid grouped-CV accuracy on unseen answer patterns</span></div>
-<div class="card"><b>0.917</b><br><span class="small">Global SHAP–LIME importance rank correlation</span></div>
-</div>
-<figure><img src="file:///Volumes/Fullstack/Github/research-projects/01-postpartum-anxiety-xai-hybrid/results/fig21_standard_vs_grouped_cv.png"><figcaption><b>Figure 1.</b> Preliminary evidence that duplicate-aware validation materially lowers apparent performance.</figcaption></figure>
-</section>
+<section class="page"><div class="label">06 · Literature review</div><h2>Literature review and gap</h2>
+<p>SHAP provides an additive feature-attribution framework for interpreting complex predictions (Lundberg &amp; Lee, 2017), while LIME explains a prediction through a local surrogate (Ribeiro et al., 2016). Stacking combines predictions from base learners through a meta-learner (Wolpert, 1992). Conformal prediction provides prediction sets with a finite-sample coverage framework under stated assumptions (Vovk et al., 2005).</p>
+<p>Studies identified in the project literature review report approximately 95.68%–99.6% accuracy on related random-split analyses of this dataset, but the reviewed summaries do not consistently report uncertainty, statistical comparison or repeated-pattern analysis. The literature records will be re-checked against publisher pages before formal submission; unverified claims will not be presented as established evidence.</p>
+<div class="grid"><div class="card"><b>Gap 1:</b> random-split accuracy without duplicate-aware validation.</div><div class="card"><b>Gap 2:</b> explanations shown without quantitative comparison.</div><div class="card"><b>Gap 3:</b> limited reporting of calibration and uncertainty.</div><div class="card"><b>Gap 4:</b> insufficient separation of research screening from diagnosis.</div></div></section>
 
-<section class="page">
-<div class="label">06 · Expected contribution and safeguards</div>
-<h2>Expected contributions</h2>
-<ol>
-<li>A reproducible benchmark of seven models under a shared validation and tuning protocol.</li>
-<li>A duplicate-aware evaluation that separates performance on familiar answer patterns from performance on novel patterns.</li>
-<li>A quantitative comparison of SHAP and LIME beyond visual examples: agreement, faithfulness, stability and speed.</li>
-<li>An uncertainty-aware reporting layer using calibration and conformal prediction.</li>
-<li>A clearly bounded interpretation suitable for academic research, not clinical decision-making.</li>
-</ol>
-<h2>Limitations and risk management</h2>
-<ul>
-<li>The dataset source and collection process are incompletely documented; external validation is unavailable.</li>
-<li>The target is self-reported and should not be equated with a clinical diagnosis of postpartum anxiety or depression.</li>
-<li>Repeated answer patterns can inflate random-split results; grouped results will be foregrounded as the more conservative estimate for novel patterns.</li>
-<li>Age-band subgroup sizes are modest; subgroup comparisons will be descriptive rather than causal or definitive.</li>
-<li>Published comparisons will be used cautiously because dataset identity, target definitions and validation protocols may differ.</li>
-</ul>
-<h2>Ethical and reproducibility commitments</h2>
-<p>The raw dataset will not be edited. All transformations will be performed in code, with fixed random seeds and pinned package versions. No individual will be identified, contacted or assigned a clinical recommendation. The final thesis will report negative, weakened and statistically indistinguishable findings alongside headline results.</p>
-<h2>Proposed timeline</h2>
-<table><thead><tr><th>Phase</th><th>Activities</th></tr></thead><tbody>
-<tr><td>1. Protocol</td><td>Confirm title, question, target, hypotheses, ethics wording and supervisor approval.</td></tr>
-<tr><td>2. Reproduction</td><td>Run the notebook from a clean environment; verify outputs and data card.</td></tr>
-<tr><td>3. Analysis</td><td>Complete validation, model comparison, XAI, uncertainty and subgroup checks.</td></tr>
-<tr><td>4. Writing</td><td>Prepare thesis chapters, tables, figures, limitations and defense materials.</td></tr>
-<tr><td>5. Review</td><td>Supervisor feedback, final verification and submission.</td></tr>
-</tbody></table>
-<div class="signature"><div>Student signature<br>Abdur Rahman</div><div>Supervisor signature<br>[Supervisor Name]</div></div>
-</section>
+<section class="page"><div class="label">07 · Limitations</div><h2>Anticipated limitations</h2>
+<ul><li>The target will be a self-reported questionnaire answer, not a validated clinical diagnosis.</li><li>The dataset’s collection process, representativeness and licence will require confirmation before submission.</li><li>Repeated answer patterns may make random-split results optimistic; grouped results will be treated as the more conservative estimate for novel patterns.</li><li>No external validation cohort will be available in the current project.</li><li>Age-band counts will be modest, so subgroup results will be descriptive.</li><li>Literature comparisons may not be directly comparable if target definitions or split protocols differ.</li></ul>
+<div class="box warn"><b>Ethical limitation:</b> the suicide-related item requires heightened privacy safeguards. The model will not be used for diagnosis, triage, treatment or individual risk communication.</div></section>
 
-<section class="page">
-<div class="label">07 · References</div>
-<h2>Selected references</h2>
-<ol class="refs">
-<li>Lundberg, S. M., &amp; Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>Advances in Neural Information Processing Systems</i>. https://arxiv.org/abs/1705.07874</li>
-<li>Ribeiro, M. T., Singh, S., &amp; Guestrin, C. (2016). “Why should I trust you?” Explaining the predictions of any classifier. <i>Proceedings of KDD</i>. https://doi.org/10.1145/2939672.2939778</li>
+<section class="page"><div class="label">08 · Methodology</div><h2>Methodology</h2>
+<p>The study will use the Kaggle <i>PostPartum Depression</i> dataset, consisting of 1,503 responses and 11 columns. The target will be <code>Feeling anxious</code>; age band and the remaining questionnaire responses will be used as predictors. The timestamp will be removed. Missing questionnaire values will be retained as an explicit “No answer” category. The raw file will remain read-only.</p>
+<h3>Design and validation</h3><p>The analysis will use a stratified 80/20 train–test split with a fixed seed. Encoding and other preprocessing will be fitted inside model pipelines. Candidate models will receive the same folds and comparable tuning budgets. Ten-fold stratified cross-validation will be performed on the training data, followed by one final test evaluation. A grouped cross-validation analysis will keep complete answer patterns separate between training and validation.</p>
+<h3>Evaluation and interpretation</h3><p>The study will report accuracy, balanced accuracy, F1, ROC-AUC, Brier score and confidence intervals. Friedman and corrected paired tests will be used where their assumptions and data structure support them. SHAP and LIME will be compared through rank agreement, direction agreement, deletion-based faithfulness, stability and runtime. Calibration, conformal prediction, one counterfactual example and age-band performance will be reported as supplementary checks.</p>
+<p class="small">The methodology is written in future tense because this document will seek approval for the research protocol. Existing project outputs will be labelled as preliminary evidence rather than guaranteed future outcomes.</p></section>
+
+<section class="page"><div class="label">09 · Expected outcome</div><h2>Expected outcome</h2>
+<p>The study will deliver a reproducible model-comparison analysis, a duplicate-aware estimate of generalisation to novel answer patterns, and a quantitative comparison of SHAP and LIME. It will also produce calibration and conformal-prediction summaries, age-band descriptive checks, documented limitations and a complete set of tables and figures suitable for a thesis.</p>
+<h3>Preliminary feasibility evidence</h3><p>The existing project analysis reports 98.67% Hybrid Stack accuracy on the random test split with a 95% bootstrap interval of 97.34%–99.67%, while grouped validation reports 84.7% accuracy. These figures support feasibility but also demonstrate why the approved study must foreground duplicate-aware validation.</p>
+<table><thead><tr><th>Evidence item</th><th>Preliminary value</th></tr></thead><tbody><tr><td>Hybrid Stack random-split test accuracy</td><td>98.67%</td></tr><tr><td>Hybrid Stack grouped-CV accuracy</td><td>84.7%</td></tr><tr><td>Global SHAP–LIME rank correlation</td><td>0.917</td></tr><tr><td>Conformal coverage at 95% target</td><td>97.01%</td></tr></tbody></table>
+<p class="small">These values are internal project outputs and will not be described as clinical performance or external guarantees.</p></section>
+
+<section class="page"><div class="label">10 · Schedule</div><h2>Proposed schedule</h2>
+<table><thead><tr><th>Phase</th><th>Planned activities</th></tr></thead><tbody><tr><td>Month 1</td><td>Confirm protocol, title, hypotheses, ethics wording and dataset metadata.</td></tr><tr><td>Month 2</td><td>Reproduce the notebook from a clean environment and verify the data card.</td></tr><tr><td>Months 3–4</td><td>Complete validation, model comparison, XAI, uncertainty and subgroup analyses.</td></tr><tr><td>Month 5</td><td>Prepare thesis chapters, tables, figures and limitations.</td></tr><tr><td>Month 6</td><td>Supervisor review, corrections, final verification and defense preparation.</td></tr></tbody></table></section>
+
+<section class="page"><div class="label">11 · Budget</div><h2>Estimated budget</h2>
+<p>The project will use an existing public dataset, open-source Python packages and available local computing resources. No participant recruitment, paid data collection or clinical deployment will be proposed.</p>
+<table><thead><tr><th>Item</th><th>Basis</th><th class="r">Estimated cost</th></tr></thead><tbody><tr><td>Dataset access</td><td>Public Kaggle dataset; licence to be confirmed</td><td class="r">0 / in-kind</td></tr><tr><td>Software</td><td>Python and listed open-source packages</td><td class="r">0 / in-kind</td></tr><tr><td>Computing</td><td>Existing laptop/workstation</td><td class="r">0 / in-kind</td></tr><tr><td>Printing and binding</td><td>University submission requirement</td><td class="r">To be confirmed</td></tr><tr><td>Contingency</td><td>Only if approved by the department</td><td class="r">To be confirmed</td></tr></tbody></table>
+<p class="small">A final monetary budget will be completed after the department confirms printing, binding and institutional resource rates. No unsupported cost estimate will be claimed.</p></section>
+
+<section class="page"><div class="label">12 · References</div><h2>References</h2><ol class="refs">
+<li>Lundberg, S. M., &amp; Lee, S.-I. (2017). A unified approach to interpreting model predictions. <i>NeurIPS</i>. https://arxiv.org/abs/1705.07874</li>
+<li>Ribeiro, M. T., Singh, S., &amp; Guestrin, C. (2016). “Why should I trust you?” Explaining the predictions of any classifier. <i>KDD</i>. https://doi.org/10.1145/2939672.2939778</li>
 <li>Wolpert, D. H. (1992). Stacked generalization. <i>Neural Networks, 5</i>(2), 241–259. https://doi.org/10.1016/S0893-6080(05)80023-1</li>
 <li>Vovk, V., Gammerman, A., &amp; Shafer, G. (2005). <i>Algorithmic Learning in a Random World</i>. Springer. https://doi.org/10.1007/b106715</li>
-<li>Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. <i>Journal of Machine Learning Research, 7</i>, 1–30. https://www.jmlr.org/papers/v7/demsar06a.html</li>
+<li>Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. <i>JMLR, 7</i>, 1–30. https://www.jmlr.org/papers/v7/demsar06a.html</li>
 <li>Collins, G. S., et al. (2024). TRIPOD+AI statement. <i>BMJ, 385</i>, e078378. https://doi.org/10.1136/bmj-2023-078378</li>
 <li>Lilhore, U., et al. (2024). Unveiling the prevalence and risk factors of early stage postpartum depression: a hybrid deep learning approach. <i>Multimedia Tools and Applications, 83</i>, 68281–68315. https://doi.org/10.1007/s11042-024-18182-3</li>
-<li>Kaggle dataset: <i>PostPartum Depression</i>, uploader parvezalmuqtadir2348. https://www.kaggle.com/datasets/parvezalmuqtadir2348/postpartum-depression. Dataset licence and provenance should be re-confirmed at submission.</li>
-</ol>
-<div class="box warn"><b>Submission check.</b> Confirm university formatting, author/supervisor details, dataset licence, and each publisher record before submitting this proposal as an official document.</div>
-</section>
+<li>Kaggle. <i>PostPartum Depression</i>. Uploader: parvezalmuqtadir2348. https://www.kaggle.com/datasets/parvezalmuqtadir2348/postpartum-depression</li>
+</ol><p class="small">Publisher records, dataset licence and all dataset-specific comparison papers will be re-verified before formal submission.</p></section>
+
+<section class="page"><div class="label">13 · Appendix</div><h2>Appendix A: Data card and analysis checklist</h2>
+<table><tbody><tr><th>Rows / columns</th><td>1,503 / 11</td></tr><tr><th>Target</th><td>Self-reported <code>Feeling anxious</code> (Yes / No)</td></tr><tr><th>Missing cells</th><td>27; retained as “No answer”</td></tr><tr><th>Repeated patterns</th><td>1,177 rows repeat an earlier answer pattern; 326 patterns are unique</td></tr><tr><th>Raw-data policy</th><td>Raw files will remain read-only; transformations will occur in code.</td></tr></tbody></table>
+<h3>Defense checklist</h3><ul><li>Explain the difference between random-split and grouped validation.</li><li>State that the target is not a clinical diagnosis.</li><li>Present limitations before making any accuracy claim.</li><li>Clarify that the counterfactual is associative, not causal.</li><li>Confirm university, supervisor, licence and ethics requirements before submission.</li></ul>
+<div class="signature"><div>Student signature<br>Abdur Rahman</div><div>Supervisor signature<br>[Supervisor Name]</div></div></section>
 </body>
 </html>

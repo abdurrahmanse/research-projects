@@ -35,7 +35,7 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">01 · Motivation</div><h2>Why “high accuracy” is not enough</h2>
+  <div class="top">01 · Abstract / Introduction</div><h2>Why “high accuracy” is not enough</h2>
   <div class="cols">
     <div><div class="callout warn"><b>Risk 1 · Optimistic validation</b><br>Repeated questionnaire-answer patterns can appear in both training and test sets.</div><div class="callout"><b>Risk 2 · Opaque predictions</b><br>A sensitive health-screening model needs explanations that can be inspected.</div></div>
     <div><div class="callout"><b>Risk 3 · Overconfident probabilities</b><br>A class label without uncertainty can be misleading at the individual level.</div><div class="callout"><b>Research need</b><br>Evaluate performance, robustness, explanation quality and uncertainty together.</div></div>
@@ -45,17 +45,28 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">02 · Research gap</div><h2>What this study adds</h2>
+  <div class="top">02 · Problem and objectives</div><h2>What problem will this study address?</h2>
   <div class="cols3">
-    <div class="card"><h3>Validation</h3><p>Standard stratified CV is reported beside grouped CV where complete answer patterns cannot cross the split.</p></div>
-    <div class="card orange"><h3>Explainability</h3><p>SHAP and LIME are compared using agreement, faithfulness, stability and runtime.</p></div>
-    <div class="card green"><h3>Uncertainty</h3><p>Calibration, conformal prediction and a counterfactual example supplement point predictions.</p></div>
+    <div class="card"><h3>Validation</h3><p>Standard stratified CV will be reported beside grouped CV where complete answer patterns cannot cross the split.</p></div>
+    <div class="card orange"><h3>Explainability</h3><p>SHAP and LIME will be compared using agreement, faithfulness, stability and runtime.</p></div>
+    <div class="card green"><h3>Uncertainty</h3><p>Calibration, conformal prediction and a counterfactual example will supplement point predictions.</p></div>
   </div>
   <div class="callout" style="margin-top:.35in"><b>Contribution:</b> a reproducible, leakage-aware framework for small tabular health-survey research.</div>
 </section>
 
 <section class="slide">
-  <div class="top">03 · Research design</div><h2>Question, hypotheses and evaluation</h2>
+  <div class="top">03 · Literature review</div><h2>What does the literature leave unresolved?</h2>
+  <div class="cols3">
+    <div class="card"><h3>SHAP</h3><p>Lundberg &amp; Lee (2017) provide additive feature attribution for complex predictions.</p></div>
+    <div class="card orange"><h3>LIME</h3><p>Ribeiro et al. (2016) explain predictions through local surrogate models.</p></div>
+    <div class="card green"><h3>Stacking</h3><p>Wolpert (1992) combines base learners through a meta-learner.</p></div>
+  </div>
+  <div class="callout warn" style="margin-top:.3in"><b>Gap:</b> related analyses report high random-split accuracy, but do not consistently quantify repeated-pattern risk, explanation quality or uncertainty.</div>
+  <p class="tiny">Dataset-specific literature records will be re-verified before formal submission.</p>
+</section>
+
+<section class="slide">
+  <div class="top">04 · Research design</div><h2>Question, objectives and hypotheses</h2>
   <div class="callout"><b>Primary question:</b> Can a hybrid stacking ensemble provide competitive and interpretable screening while maintaining calibrated uncertainty and robustness to repeated answer patterns?</div>
   <div class="cols" style="margin-top:.2in">
     <div><h3 style="color:var(--navy)">Hypotheses</h3><ul><li>Nonlinear ensembles outperform logistic regression.</li><li>Grouped validation lowers estimated performance.</li><li>SHAP and LIME agree globally more than per person.</li><li>Conformal prediction approaches 95% coverage.</li></ul></div>
@@ -64,7 +75,7 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">04 · Data</div><h2>Dataset and data-quality safeguards</h2>
+  <div class="top">05 · Data</div><h2>Dataset and data-quality safeguards</h2>
   <div class="cols3">
     <div class="card"><div class="big">1,503</div><div class="metric">responses<br>11 columns</div></div>
     <div class="card orange"><div class="big">27</div><div class="metric">missing cells<br>retained as “No answer”</div></div>
@@ -77,7 +88,7 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">05 · Method</div><h2>Leakage-aware modelling pipeline</h2>
+  <div class="top">06 · Methodology</div><h2>Leakage-aware modelling pipeline</h2>
   <div class="steps">
     <div class="step"><b>1 · Inspect</b><span>Target, missingness, duplicates, balance and groups.</span></div>
     <div class="step"><b>2 · Split</b><span>Stratified 80/20 split; test set touched once.</span></div>
@@ -89,7 +100,7 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">06 · Preliminary results</div><h2>Model competition under the random-split protocol</h2>
+  <div class="top">07 · Expected outcome</div><h2>Model competition under the random-split protocol</h2>
   <div class="barrow"><span>CatBoost</span><div class="barbg"><div class="bar green" style="width:100%"></div></div><b>100.00%</b></div>
   <div class="barrow"><span>Random Forest</span><div class="barbg"><div class="bar" style="width:99.34%"></div></div><b>99.34%</b></div>
   <div class="barrow"><span>Hybrid Stack</span><div class="barbg"><div class="bar orange" style="width:98.67%"></div></div><b>98.67%</b></div>
@@ -101,12 +112,12 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">07 · Core validity finding</div><h2>Performance falls on unseen answer patterns</h2>
+  <div class="top">08 · Expected outcome</div><h2>Performance falls on unseen answer patterns</h2>
   <div class="twofig"><img class="chart" src="file:///Volumes/Fullstack/Github/research-projects/01-postpartum-anxiety-xai-hybrid/results/fig21_standard_vs_grouped_cv.png"><div><div class="big">98.0% → 84.7%</div><p>Hybrid Stack accuracy from standard CV to grouped CV.</p><div class="callout warn"><b>Interpretation:</b> the random-split estimate is optimistic because 1,177 rows repeat an earlier pattern.</div><p class="tiny">This is the most important limitation and should be stated before the headline accuracy.</p></div></div>
 </section>
 
 <section class="slide">
-  <div class="top">08 · Explainability</div><h2>SHAP and LIME: agreement, not equivalence</h2>
+  <div class="top">09 · Expected outcome</div><h2>SHAP and LIME: agreement, not equivalence</h2>
   <div class="cols">
     <div><img class="chart" src="file:///Volumes/Fullstack/Github/research-projects/01-postpartum-anxiety-xai-hybrid/results/fig16_shap_vs_lime.png"></div>
     <div><div class="cols3"><div class="card"><div class="big">0.917</div><div class="metric">global rank correlation</div></div><div class="card orange"><div class="big">71%</div><div class="metric">same top question per person</div></div><div class="card green"><div class="big">5×</div><div class="metric">LIME faster per person</div></div></div><div class="callout" style="margin-top:.22in"><b>Finding:</b> both methods identify “Feeling of guilt” as the leading question, but individual explanations differ. SHAP is more faithful in deletion tests.</div></div>
@@ -114,7 +125,7 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">09 · Uncertainty and subgroup checks</div><h2>From a label to a cautious prediction</h2>
+  <div class="top">10 · Expected outcome</div><h2>From a label to a cautious prediction</h2>
   <div class="cols3">
     <div class="card"><div class="big">97.01%</div><div class="metric">conformal coverage at a 95% target</div></div>
     <div class="card orange"><div class="big">0.006</div><div class="metric">Hybrid Stack Brier score</div></div>
@@ -124,7 +135,7 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">10 · Limitations and ethics</div><h2>What the study cannot claim</h2>
+  <div class="top">11 · Limitations and ethics</div><h2>What the study cannot claim</h2>
   <div class="cols">
     <ul><li>No external validation cohort.</li><li>Dataset provenance and collection process are incompletely documented.</li><li>Self-reported target is not a clinical diagnosis.</li><li>Repeated patterns limit generalisation to novel respondents.</li></ul>
     <ul><li>No individual diagnosis, triage or treatment recommendation.</li><li>Protect suicide-related responses; do not publish row-level data.</li><li>Obtain institutional ethics review before any future real-world study.</li><li>Report statistically indistinguishable and weakened findings.</li></ul>
@@ -133,7 +144,7 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
 </section>
 
 <section class="slide">
-  <div class="top">11 · Deliverables and timeline</div><h2>Research work plan</h2>
+  <div class="top">12 · Schedule and budget</div><h2>Research work plan and resources</h2>
   <div class="steps">
     <div class="step"><b>Protocol</b><span>Confirm proposal, hypotheses, ethics and metadata.</span></div>
     <div class="step"><b>Reproduce</b><span>Run notebook in a clean pinned environment.</span></div>
@@ -141,14 +152,14 @@ img.chart { max-width:100%; max-height:4.8in; display:block; margin:auto; border
     <div class="step"><b>Write</b><span>Thesis chapters, tables, figures and limitations.</span></div>
     <div class="step"><b>Defend</b><span>Supervisor review, final verification and submission.</span></div>
   </div>
-  <div class="cols" style="margin-top:.32in"><div class="card"><h3>Primary output</h3><p>Reproducible research thesis and verified result tables.</p></div><div class="card orange"><h3>Secondary output</h3><p>Professional explanation and uncertainty evaluation for model comparison.</p></div></div>
+  <div class="cols" style="margin-top:.32in"><div class="card"><h3>Primary output</h3><p>Reproducible research thesis and verified result tables.</p></div><div class="card orange"><h3>Budget</h3><p>Public dataset, open-source software and existing computing: in-kind. Printing and binding: to be confirmed.</p></div></div>
 </section>
 
 <section class="slide dark">
-  <div class="top">12 · Closing</div><h1>Beyond accuracy,<br>toward evidence we can inspect.</h1>
+  <div class="top">13 · References and appendix</div><h1>Beyond accuracy,<br>toward evidence we can inspect.</h1>
   <div class="sub">The thesis asks not only “How accurate is the model?” but also:</div>
   <ul style="margin-top:.25in; color:#e7eef8"><li>Does it generalise beyond repeated patterns?</li><li>Can we understand its individual predictions?</li><li>Does it communicate uncertainty responsibly?</li></ul>
-  <div class="rule"></div><div class="meta"><b>Thank you</b><br>Questions and discussion</div>
+  <div class="rule"></div>  <div class="meta"><b>Thank you</b><br>Questions and discussion<br><br><span style="font-size:12px">Key references: Lundberg &amp; Lee (2017) · Ribeiro et al. (2016) · Wolpert (1992) · Vovk et al. (2005)</span></div>
   <div class="footer">Abdur Rahman · [University Name] · Proposed title: Beyond Accuracy: An Interpretable and Uncertainty-Aware Ensemble for Postpartum Anxiety Screening</div>
 </section>
 </body>
