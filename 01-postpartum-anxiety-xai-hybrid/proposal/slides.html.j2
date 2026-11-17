@@ -1,0 +1,437 @@
+{% import 'diagrams.j2' as dg %}
+{% set top = importance[0] %}
+{% set c95 = conformal[1] %}
+{% set ns = namespace(i=1) %}
+{% macro blank(value, width='60mm') %}{% if value %}{{ value }}{% else %}<span class="blank" style="width:{{ width }}"></span>{% endif %}{% endmacro %}
+{% macro open(kicker, title) %}
+{% set ns.i = ns.i + 1 %}
+<section class="slide"><header><div class="kicker">{{ kicker }}</div><h1>{{ title }}</h1></header><div class="content">
+{% endmacro %}
+{% macro close() %}
+</div><footer><span>{{ d.short_title }}</span><span>{{ d.student_name }} · Research Proposal</span><span class="num">{{ ns.i }}</span></footer></section>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ d.title }}</title>
+<style>
+:root { --ink:#1d2433; --soft:#55607a; --line:#d9dee8; --tint:#f3f6fb; --blue:#2a78d6; --navy:#12305a; --orange:#eb6834; --green:#2e9e6b;
+        --serif:"Charter","Iowan Old Style",Georgia,serif; --sans:"Avenir Next","Helvetica Neue",Arial,sans-serif; }
+@page { size: 338.67mm 190.5mm; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide { width: 338.67mm; height: 190.5mm; padding: 12mm 20mm 0; position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; background: #fff; }
+header { border-left: 2mm solid var(--orange); padding-left: 5mm; margin-bottom: 8mm; flex: none; }
+.kicker { font: 600 12pt var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); }
+h1 { font: 700 32pt/1.15 var(--sans); color: var(--navy); margin: 1.5mm 0 0; }
+.content { flex: 1; font-size: 19pt; line-height: 1.4; min-height: 0; }
+footer { flex: none; height: 12mm; border-top: 0.3mm solid var(--line); display: flex; justify-content: space-between; align-items: center; font: 400 10pt var(--sans); color: #7a8499; }
+footer .num { font-weight: 600; color: var(--navy); width: 10mm; text-align: right; }
+p { margin: 0 0 4mm; } ul, ol { margin: 0; padding-left: 7mm; } li { margin-bottom: 4.2mm; } li::marker { color: var(--orange); font-weight: 700; }
+b { color: var(--navy); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; align-items: start; } .cols.w64 { grid-template-columns: 1.5fr 1fr; } .cols.w46 { grid-template-columns: 1fr 1.5fr; } .cols.w73 { grid-template-columns: 2.6fr 1fr; } table.compact { font-size: 14.5pt; } table.compact td { padding-top: 1.9mm; padding-bottom: 1.9mm; }
+.small { font-size: 15pt; color: var(--soft); line-height: 1.4; }
+.note { font-size: 13pt; color: var(--soft); margin-top: 3mm; }
+
+.title-slide { background: var(--navy); color: #fff; padding: 0; }
+.title-slide .in { padding: 24mm 26mm 0; flex: 1; }
+.title-slide .kind { font: 600 12pt var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: #9ec5f5; }
+.title-slide h1 { color: #fff; font-size: 31pt; line-height: 1.22; margin: 9mm 0 0; max-width: 270mm; }
+.title-slide .rule { width: 30mm; height: 1.4mm; background: var(--orange); margin: 10mm 0; }
+.title-slide .who { font-size: 16pt; font-weight: 600; } .title-slide .meta { font-size: 12.5pt; color: #c7d6ea; margin-top: 2.5mm; line-height: 1.6; }
+.title-slide .blank { border-bottom-color: #9ec5f5; }
+.title-slide .bar { height: 14mm; background: #0d2445; display: flex; align-items: center; justify-content: space-between; padding: 0 26mm; font-size: 10.5pt; color: #c7d6ea; }
+.blank { display: inline-block; border-bottom: 0.35mm solid #8a93a6; height: 5.5mm; vertical-align: bottom; }
+
+.tiles { display: grid; gap: 6mm; } .tiles.c4 { grid-template-columns: repeat(4, 1fr); } .tiles.c3 { grid-template-columns: repeat(3, 1fr); } .tiles.c2 { grid-template-columns: 1fr 1fr; }
+.tile { border: 0.3mm solid var(--line); border-top: 1.4mm solid var(--blue); padding: 5mm 6mm; border-radius: 0 0 1.5mm 1.5mm; }
+.tile.o { border-top-color: var(--orange); } .tile.g { border-top-color: var(--green); }
+.tile .v { font: 700 38pt/1.05 var(--sans); color: var(--navy); } .tile .k { font: 600 12pt var(--sans); text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); margin-top: 2mm; }
+.tile .t { font-size: 14.5pt; color: var(--soft); margin-top: 1.5mm; line-height: 1.35; }
+.card { background: var(--tint); border-left: 1.4mm solid var(--blue); padding: 5mm 6mm; border-radius: 0 1.5mm 1.5mm 0; }
+.card.o { background: #fff5ef; border-left-color: var(--orange); } .card.g { background: #f0f8f4; border-left-color: var(--green); }
+.card .h { font: 700 12pt var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin-bottom: 1.5mm; }
+.card p:last-child { margin-bottom: 0; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; counter-reset: s; }
+.steps .card { counter-increment: s; font-size: 16pt; line-height: 1.38; } .steps .card::before { content: counter(s); display: block; font: 700 26pt var(--sans); color: var(--orange); margin-bottom: 1mm; }
+.steps .card b { display: block; font-size: 19pt; margin-bottom: 1.5mm; }
+
+table { width: 100%; border-collapse: collapse; font-size: 15.5pt; line-height: 1.35; }
+thead th { text-align: left; font-weight: 600; color: var(--navy); border-top: 0.6mm solid var(--navy); border-bottom: 0.4mm solid var(--navy); padding: 2.2mm 2.5mm; vertical-align: bottom; }
+tbody td { padding: 2.1mm 2.5mm; border-bottom: 0.25mm solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0.6mm solid var(--navy); }
+.r { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { background: #fff3ec; font-weight: 600; } tr.total td { font-weight: 700; border-top: 0.4mm solid var(--navy); }
+table.big { font-size: 18pt; } table.big td, table.big th { padding: 3.6mm 3mm; }
+
+.bars { font-size: 15pt; }
+.brow { display: grid; grid-template-columns: var(--lw, 62mm) 1fr 21mm; align-items: center; column-gap: 3.5mm; margin-bottom: 3.4mm; }
+.bt { height: 7.5mm; background: #eef1f6; border-radius: 0 1.4mm 1.4mm 0; } .bf { display: block; height: 100%; background: var(--blue); border-radius: 0 1.4mm 1.4mm 0; }
+.brow.hl .bf { background: var(--orange); } .brow.hl .bl, .brow.hl .bv { font-weight: 600; color: var(--navy); } .bv { text-align: right; font-variant-numeric: tabular-nums; }
+.pair { font-size: 13.5pt; } .pair .brow { margin-bottom: 0.5mm; } .pair .grp { margin-bottom: 1.7mm; } .pair .bt { height: 4.3mm; }
+.bf.o { background: var(--orange); }
+.legend { font-size: 13pt; color: var(--soft); margin-bottom: 3mm; } .legend i { display: inline-block; width: 8mm; height: 3.4mm; border-radius: 0.8mm; vertical-align: middle; margin: 0 2mm 0 5mm; } .legend i:first-child { margin-left: 0; }
+.ct { font: 600 15.5pt var(--sans); color: var(--navy); margin-bottom: 3mm; }
+
+figure { margin: 0; } figure svg { width: 100%; height: auto; max-height: 122mm; } svg text { font-family: "Avenir Next","Helvetica Neue",Arial,sans-serif; }
+table.gantt { font-size: 15pt; } table.gantt td { padding-top: 2.3mm; padding-bottom: 2.3mm; white-space: nowrap; } table.gantt td.m, table.gantt th.m { text-align: center; width: 20mm; padding-left: 1mm; padding-right: 1mm; }
+.gb { display: block; height: 5.6mm; background: var(--blue); border-radius: 1.2mm; } .gb.done { background: var(--green); } .st { color: var(--soft); white-space: nowrap; }
+.outline { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 16mm; font-size: 21pt; counter-reset: o; }
+.outline div { counter-increment: o; border-bottom: 0.25mm solid var(--line); padding-bottom: 5mm; } .outline div::before { content: counter(o, decimal-leading-zero); color: var(--orange); font-weight: 700; margin-right: 5mm; }
+.refs { font-size: 12.3pt; line-height: 1.38; columns: 2; column-gap: 12mm; list-style: none; padding: 0; } .refs li { margin-bottom: 2.2mm; break-inside: avoid; color: var(--ink); } .refs b { color: var(--blue); font-weight: 600; }
+.end { background: var(--navy); color: #fff; align-items: center; justify-content: center; text-align: center; padding: 0 30mm; }
+.end .big { font: 700 44pt var(--sans); } .end .sub { font-size: 18pt; color: #c7d6ea; margin-top: 5mm; } .end .rule { width: 30mm; height: 1.4mm; background: var(--orange); margin: 9mm auto; } .end .t { font-size: 13pt; color: #9ec5f5; max-width: 230mm; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+{# 1 #}
+<section class="slide title-slide">
+  <div class="in">
+    <div class="kind">Research Proposal · Thesis Defense</div>
+    <h1>{{ d.title }}</h1>
+    <div class="rule"></div>
+    <div class="who">{{ d.student_name }}{% if d.student_id %} · ID {{ d.student_id }}{% endif %}</div>
+    <div class="meta">Supervisor: {{ blank(d.supervisor, '80mm') }}<br>{{ blank(d.department, '110mm') }}<br>{{ blank(d.university, '110mm') }}</div>
+  </div>
+  <div class="bar"><span>{{ d.degree if d.degree else 'Proposal for thesis approval' }}</span><span>{{ d.date }}</span></div>
+</section>
+
+{# 2 #}
+{{ open('Overview', 'Outline') }}
+<div class="outline">
+  {% for t in ['Background and motivation', 'Problem statement', 'Research questions and objectives', 'Literature review and research gap', 'Dataset', 'Proposed methodology', 'Preliminary results', 'Expected outcomes', 'Limitations and ethics', 'Time schedule and budget', 'Conclusion'] %}<div>{{ t }}</div>{% endfor %}
+</div>
+{{ close() }}
+
+{# 3 #}
+{{ open('Background', 'Why postpartum anxiety screening?') }}
+<div class="cols w46">
+  <div class="tiles" style="align-content:start">
+    <div class="tile o"><div class="v">15%</div><div class="k">of new mothers</div><div class="t">report anxiety symptoms in the first 24 weeks after birth (Dennis et al., 2017)</div></div>
+    <div class="tile"><div class="v">99.6%</div><div class="k">highest reported accuracy</div><div class="t">on the public questionnaire dataset (Lilhore et al., 2024)</div></div>
+  </div>
+  <ul>
+    <li>Anxiety after childbirth is <b>common but often missed</b>: worry and poor sleep look "normal" for a new mother.</li>
+    <li>Screening starts with a <b>short questionnaire</b>: cheap, fast, usable anywhere.</li>
+    <li><b>Machine learning</b> can read the answers and flag women who may need help.</li>
+    <li>Earlier studies report almost perfect accuracy.</li>
+    <li>Our starting question: <b>can that accuracy be trusted?</b></li>
+  </ul>
+</div>
+{{ close() }}
+
+{# 4 #}
+{{ open('Problem statement', 'High accuracy alone is not enough') }}
+<div class="steps">
+  <div class="card"><b>Black box</b>The model says "anxious" but does not say why. A clinician cannot act on it.</div>
+  <div class="card"><b>No uncertainty</b>Every prediction is given with full confidence, even borderline cases.</div>
+  <div class="card"><b>No statistical proof</b>Is 98.7% really different from 99.6% on about 300 test people? Nobody tested.</div>
+  <div class="card o"><b>Repeated records</b>Only {{ n.unique_patterns }} of {{ '{:,}'.format(n.rows) }} answer patterns are unique. The model can score by memorising.</div>
+</div>
+<div class="card o" style="margin-top:8mm"><div class="h">Core problem</div><p>Reported accuracy on this dataset may be <b>over-optimistic, unexplained and over-confident</b>. No earlier study examines these issues together.</p></div>
+{{ close() }}
+
+{# 5 #}
+{{ open('Research questions', 'What this research asks') }}
+<table class="big">
+  <tbody>
+    <tr><td style="width:22mm"><b>RQ1</b></td><td>Which of seven models predicts best, and are the differences <b>statistically significant</b>?</td></tr>
+    <tr><td><b>RQ2</b></td><td>Which answers drive the predictions? Do <b>SHAP and LIME</b> give the same explanation?</td></tr>
+    <tr><td><b>RQ3</b></td><td>When they disagree, which is more <b>faithful, stable and fast</b>?</td></tr>
+    <tr><td><b>RQ4</b></td><td>Can the model give <b>honest uncertainty</b> and equal accuracy across age groups?</td></tr>
+    <tr class="hl"><td><b>RQ5</b></td><td>How much accuracy remains for answer patterns the model has <b>never seen</b>?</td></tr>
+  </tbody>
+</table>
+{{ close() }}
+
+{# 6 #}
+{{ open('Objectives', 'What this research will do') }}
+<div class="cols w46">
+  <div class="card" style="align-self:start"><div class="h">General objective</div><p>To develop and evaluate an <b>explainable, uncertainty-aware stacking ensemble</b> for postpartum anxiety screening, and to measure how far its accuracy holds for unseen answer patterns.</p></div>
+  <ol style="font-size:18pt">
+    <li>Build <b>seven classifiers</b> under one identical protocol.</li>
+    <li>Compare them with cross-validation, confidence intervals and <b>statistical tests</b>.</li>
+    <li>Explain the proposed model with <b>SHAP and LIME</b> and compare the two with numbers.</li>
+    <li>Add calibration, <b>conformal prediction</b>, a counterfactual example and an age-group check.</li>
+    <li>Measure the effect of repeated records with <b>grouped cross-validation</b>.</li>
+    <li>Keep everything <b>reproducible</b>: fixed seed, pinned versions.</li>
+  </ol>
+</div>
+{{ close() }}
+
+{# 7 #}
+{{ open('Literature review', 'Earlier studies on the same dataset') }}
+<table>
+  <thead><tr><th style="width:62mm">Study</th><th>Method</th><th class="r" style="width:34mm">Accuracy</th><th style="width:78mm">Not reported in the abstract</th></tr></thead>
+  <tbody>
+    <tr><td>Lilhore et al., 2024</td><td>Hybrid deep learning (CNN + BiLSTM + transfer learning)</td><td class="r">99.6%</td><td>Explanation, uncertainty, repeated records</td></tr>
+    <tr><td>Nasim et al., 2024</td><td>MDKR meta-learner (DT + KNN + RF → MLP)</td><td class="r">99%</td><td>Explanation, uncertainty, repeated records</td></tr>
+    <tr><td>Nayee et al., 2026</td><td>XGBoost / random forest with feature elimination</td><td class="r">96.99%</td><td>Explanation, statistical tests, repeated records</td></tr>
+    <tr><td>Shivaprasad et al., 2024</td><td>Stacked classifiers + SHAP, LIME, ELI5, Anchor</td><td class="r">97%</td><td>XAI methods compared with numbers, uncertainty</td></tr>
+  </tbody>
+</table>
+<div class="cols" style="height:auto;margin-top:7mm;gap:8mm">
+  <div class="card"><div class="h">On clinical data, results are modest</div><p class="small" style="color:var(--ink)">AUC 0.78 (Zhang et al., 2020) · AUC 0.72–0.74 (Amit et al., 2021) · AUC 0.955 (Huang et al., 2025)</p></div>
+  <div class="card o"><div class="h">What this tells us</div><p class="small" style="color:var(--ink)">A benchmark where everyone reaches 97–99% is unusually easy and deserves a closer look.</p></div>
+</div>
+{{ close() }}
+
+{# 8 #}
+{{ open('Research gap', 'What is missing, and what we add') }}
+<table class="big">
+  <thead><tr><th style="width:14mm">#</th><th style="width:118mm">Gap in earlier studies</th><th>This research</th></tr></thead>
+  <tbody>
+    <tr><td>G1</td><td>Black-box predictions</td><td>SHAP and LIME explanation for every prediction</td></tr>
+    <tr><td>G2</td><td>XAI methods shown, not compared</td><td>SHAP vs LIME measured on four criteria</td></tr>
+    <tr><td>G3</td><td>No uncertainty</td><td>Calibration and conformal prediction</td></tr>
+    <tr><td>G4</td><td>No statistical tests</td><td>Friedman, Wilcoxon–Holm, McNemar, bootstrap CI</td></tr>
+    <tr class="hl"><td>G5</td><td>Repeated answer patterns not analysed</td><td>Duplicate-aware grouped validation (main novelty)</td></tr>
+    <tr><td>G6</td><td>No subgroup check</td><td>Accuracy in every age group</td></tr>
+  </tbody>
+</table>
+{{ close() }}
+
+{# 9 #}
+{{ open('Dataset', 'Kaggle PostPartum Depression questionnaire') }}
+<div class="tiles c4">
+  <div class="tile"><div class="v">{{ '{:,}'.format(n.rows) }}</div><div class="k">responses</div><div class="t">public, no names or identifiers</div></div>
+  <div class="tile"><div class="v">{{ n.features }}</div><div class="k">input features</div><div class="t">age band + 8 questions (mood, sleep, appetite, guilt, bonding…)</div></div>
+  <div class="tile"><div class="v">{{ n.anxious_share | f1 }}%</div><div class="k">answered "anxious"</div><div class="t">target: <i>Feeling anxious</i> (Yes {{ n.anxious }} / No {{ n.not_anxious }})</div></div>
+  <div class="tile o"><div class="v">{{ n.unique_patterns }}</div><div class="k">unique answer patterns</div><div class="t">the other {{ '{:,}'.format(n.repeated_rows) }} rows repeat an earlier pattern</div></div>
+</div>
+<div class="card o" style="margin-top:9mm"><div class="h">Key observation</div><p>{{ (n.repeated_rows / n.rows * 100) | round | int }}% of the rows are repeats, and identical answers always carry the same label. A model that memorises the training rows will look almost perfect on a random test split.</p></div>
+{{ close() }}
+
+{# 10 #}
+{{ open('Methodology', 'Research pipeline in ten steps') }}
+<figure>{{ dg.pipeline(n) }}</figure>
+<p class="note">Every step that learns from data (encoding, tuning, stacking) uses the training data only. Tools: Python 3.11, scikit-learn, XGBoost, LightGBM, CatBoost, Optuna, SHAP, LIME. Seed fixed at 42.</p>
+{{ close() }}
+
+{# 11 #}
+{{ open('Methodology', 'Proposed model: the Hybrid Stack') }}
+<div class="cols w64">
+  <figure>{{ dg.stack() }}</figure>
+  <ul style="font-size:17.4pt">
+    <li><b>Four different base models</b> make different mistakes.</li>
+    <li>A simple <b>logistic regression</b> learns how much to trust each one.</li>
+    <li>It is trained only on predictions for people the base model <b>had not seen</b>, so memorising is not rewarded.</li>
+    <li>Compared against <b>six other models</b>: logistic regression, random forest, XGBoost, LightGBM, CatBoost, MLP.</li>
+  </ul>
+</div>
+{{ close() }}
+
+{# 12 #}
+{{ open('Methodology', 'Two ways to validate') }}
+<figure style="width:78%;margin:0 auto 6mm">{{ dg.split() }}</figure>
+<div class="cols" style="gap:8mm">
+  <div class="card" style="font-size:16pt"><div class="h">Random split · each colour is one answer pattern</div><p>Same pattern in train and test. Measures how well the model <b>recognises</b> what it has seen.</p></div>
+  <div class="card o" style="font-size:16pt"><div class="h">Grouped split</div><p>Each pattern on one side only. Measures how well the model <b>predicts</b> a new kind of answer.</p></div>
+</div>
+{{ close() }}
+
+{# 13 #}
+{{ open('Preliminary results · RQ1', 'Model comparison (pilot run)') }}
+<div class="cols w64">
+  <table>
+    <thead><tr><th>Model</th><th class="r">10-fold CV</th><th class="r">Test</th><th class="r">F1</th><th class="r">AUC</th></tr></thead>
+    <tbody>
+      {% for m in models %}
+      <tr{% if m == H %} class="hl"{% endif %}><td>{{ m }}</td><td class="r">{{ cv[m].mean | f2 }} &plusmn; {{ cv[m].std | f2 }}</td><td class="r">{{ test[m].accuracy | f2 }}</td><td class="r">{{ test[m].f1 | f2 }}</td><td class="r">{{ test[m].roc_auc | f3 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div>
+    <div class="tile o" style="margin-bottom:5mm"><div class="v">{{ test[H].accuracy | f2 }}%</div><div class="k">Hybrid Stack, test accuracy</div><div class="t">95% CI {{ n.ci }}%</div></div>
+    <ul style="font-size:16.2pt">
+      <li>Matches the published range.</li>
+      <li>Significantly better than logistic regression.</li>
+      <li><b>Not</b> significantly different from the other five models.</li>
+    </ul>
+  </div>
+</div>
+{{ close() }}
+
+{# 14 #}
+{{ open('Preliminary results · RQ5', 'The key finding: repeated records inflate accuracy') }}
+<div class="cols w64">
+  <div>
+    <div class="ct">Accuracy of each model: standard vs duplicate-aware validation</div>
+    <div class="legend"><i style="background:#2a78d6"></i>Standard 10-fold CV <i style="background:#eb6834"></i>Grouped CV (unseen patterns)</div>
+    <div class="bars pair" style="--lw:56mm">
+      {% for m in robust_order %}
+      <div class="grp">
+        <div class="brow"><span class="bl">{{ m | replace(' (proposed)', '') }}</span><span class="bt"><span class="bf" style="width:{{ robust[m].standard }}%"></span></span><span class="bv">{{ robust[m].standard | f1 }}%</span></div>
+        <div class="brow"><span class="bl"></span><span class="bt"><span class="bf o" style="width:{{ robust[m].grouped }}%"></span></span><span class="bv">{{ robust[m].grouped | f1 }}%</span></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <div class="tile o" style="margin-bottom:5mm"><div class="v">{{ n.twin_share | f1 }}%</div><div class="k">of test people</div><div class="t">have an identical answer pattern in the training set</div></div>
+    <div class="tile"><div class="v">{{ cv[H].mean | round | int }}% → {{ robust[H].grouped | round | int }}%</div><div class="k">Hybrid Stack</div><div class="t">when repeated patterns are kept apart</div></div>
+  </div>
+</div>
+{{ close() }}
+
+{# 15 #}
+{{ open('Preliminary results · RQ2, RQ3', 'Explaining the model: SHAP vs LIME') }}
+<div class="cols">
+  <div>
+    <div class="ct">Share of total importance by SHAP (%)</div>
+    <div class="bars" style="--lw:84mm">
+      {% for r in importance %}
+      <div class="brow{{ ' hl' if loop.first else '' }}"><span class="bl">{{ r.question }}</span><span class="bt"><span class="bf" style="width:{{ r.shap / 40 * 100 }}%"></span></span><span class="bv">{{ r.shap | f1 }}%</span></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Criterion</th><th class="r">SHAP</th><th class="r">LIME</th></tr></thead>
+      <tbody>
+        <tr><td>Top question</td><td class="r">Guilt</td><td class="r">Guilt</td></tr>
+        <tr><td>Faithfulness (top answer removed)</td><td class="r"><b>{{ faith[0].SHAP | f3 }}</b></td><td class="r">{{ faith[0].LIME | f3 }}</td></tr>
+        <tr><td>Stability between two runs</td><td class="r">{{ xai['Stability (Spearman)'].SHAP | f3 }}</td><td class="r">{{ xai['Stability (Spearman)'].LIME | f3 }}</td></tr>
+        <tr><td>Adds up to the prediction</td><td class="r"><b>Yes</b></td><td class="r">No</td></tr>
+      </tbody>
+    </table>
+    <ul style="font-size:16.2pt;margin-top:5mm">
+      <li>Overall agreement is strong (rank correlation <b>{{ agreement['Global Spearman'] | f3 }}</b>).</li>
+      <li>Per person it is only moderate (<b>{{ agreement['Per-person Spearman'] | f3 }}</b>): they name the same top reason for {{ agreement['Same top question (%)'] | round | int }}% of people.</li>
+      <li><b>SHAP is more faithful</b>, so it is preferred.</li>
+    </ul>
+  </div>
+</div>
+{{ close() }}
+
+{# 16 #}
+{{ open('Preliminary results · RQ4', 'Uncertainty and fairness') }}
+<div class="cols">
+  <div>
+    <div class="ct">Conformal prediction: promised vs achieved coverage</div>
+    <table>
+      <thead><tr><th class="r">Promised</th><th class="r">Achieved</th><th class="r">Model answers</th><th class="r">Refers to a human</th></tr></thead>
+      <tbody>
+        {% for r in conformal %}
+        <tr{% if loop.index == 2 %} class="hl"{% endif %}><td class="r">{{ r.target | round | int }}%</td><td class="r">{{ r.actual | f1 }}%</td><td class="r">{{ r.single | f1 }}%</td><td class="r">{{ (r.both + r.empty) | f1 }}%</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="small" style="margin-top:4mm">The model keeps its promise at every level, and it can say <b>"I am not sure"</b> instead of guessing.</p>
+  </div>
+  <div>
+    <div class="ct">Hybrid Stack accuracy by age group (test set)</div>
+    <div class="bars" style="--lw:46mm">
+      {% for r in fairness %}
+      <div class="brow"><span class="bl">{{ r.age }} <span style="color:var(--soft)">(n={{ r.people }})</span></span><span class="bt"><span class="bf" style="width:{{ r.accuracy }}%"></span></span><span class="bv">{{ r.accuracy | f1 }}%</span></div>
+      {% endfor %}
+    </div>
+    <p class="small" style="margin-top:4mm">No clear age gap. The lowest group differs by only 2 people. Age is the only demographic variable available.</p>
+  </div>
+</div>
+{{ close() }}
+
+{# 17 #}
+{{ open('Expected outcomes', 'Contribution of this research') }}
+<div class="tiles c3">
+  <div class="card"><div class="h">A validated model</div><p style="font-size:16.8pt">An explainable stacking ensemble with results under both standard and duplicate-aware validation.</p></div>
+  <div class="card"><div class="h">A measured XAI comparison</div><p style="font-size:16.8pt">Evidence on whether SHAP or LIME should be used for this kind of model.</p></div>
+  <div class="card o"><div class="h">An honest benchmark</div><p style="font-size:16.8pt">A realistic accuracy for a dataset used by many studies: about {{ robust[H].grouped | round | int }}%, not 99%.</p></div>
+  <div class="card"><div class="h">A reusable framework</div><p style="font-size:16.8pt">A leakage-aware evaluation procedure for other health survey datasets.</p></div>
+  <div class="card"><div class="h">Reproducibility</div><p style="font-size:16.8pt">One notebook, fixed seed, pinned library versions, all results regenerated on each run.</p></div>
+  <div class="card g"><div class="h">Academic output</div><p style="font-size:16.8pt">A thesis and one research paper prepared for a peer-reviewed venue.</p></div>
+</div>
+{{ close() }}
+
+{# 18 #}
+{{ open('Scope', 'Limitations and ethical considerations') }}
+<div class="cols">
+  <div>
+    <div class="ct">Limitations</div>
+    <ul style="font-size:17.4pt">
+      <li>The label is a <b>self-reported answer</b>, not a clinical diagnosis.</li>
+      <li><b>One public dataset</b>; collection is not fully documented; no external validation.</li>
+      <li>Only <b>{{ n.unique_patterns }} distinct</b> answer patterns.</li>
+      <li>Age is the only demographic variable.</li>
+    </ul>
+  </div>
+  <div>
+    <div class="ct">Ethics</div>
+    <ul style="font-size:17.4pt">
+      <li>Public data with <b>no personal identifiers</b>.</li>
+      <li>Sensitive items (including suicide attempt) are reported <b>only in aggregate</b>.</li>
+      <li>The raw data file is never modified.</li>
+      <li><b>Research use only</b>: not a diagnostic tool.</li>
+    </ul>
+  </div>
+</div>
+{{ close() }}
+
+{# 19 #}
+{{ open('Work plan', 'Time schedule (six months)') }}
+{{ dg.gantt() }}
+<div class="legend" style="margin-top:4mm"><i style="background:#2e9e6b"></i>completed or partly completed in the pilot <i style="background:#2a78d6"></i>planned</div>
+{{ close() }}
+
+{# 20 #}
+{{ open('Resources', 'Estimated budget') }}
+<div class="cols w73">
+  <table class="compact">
+    <thead><tr><th style="width:74mm">Item</th><th>Description</th><th class="r" style="width:34mm">Cost ({{ d.currency }})</th></tr></thead>
+    <tbody>
+      {% for item, desc, cost in dg.budget %}
+      <tr><td>{{ item }}</td><td>{{ desc }}</td><td class="r">{{ '{:,}'.format(cost) }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td>Total</td><td></td><td class="r">{{ '{:,}'.format(dg.budget | map(attribute=2) | sum) }}</td></tr>
+    </tbody>
+  </table>
+  <div>
+    <div class="tile g"><div class="v">{{ '{:,}'.format(dg.budget | map(attribute=2) | sum) }}</div><div class="k">{{ d.currency }} in total (estimate)</div><div class="t">Public data, free software and a personal laptop keep the cost low.</div></div>
+  </div>
+</div>
+{{ close() }}
+
+{# 21 #}
+{{ open('Conclusion', 'Summary') }}
+<ul style="font-size:20pt">
+  <li>Earlier studies report <b>near-perfect accuracy</b> but leave open whether it can be trusted.</li>
+  <li>This research proposes an <b>explainable stacking ensemble</b> and evaluates it from four sides: accuracy, explanation, uncertainty and robustness.</li>
+  <li>The pilot is complete: <b>{{ test[H].accuracy | f2 }}%</b> under the usual protocol, <b>{{ robust[H].grouped | f1 }}%</b> on unseen answer patterns.</li>
+  <li>The main message: on this dataset, accuracy must be reported with <b>duplicate-aware validation</b>.</li>
+</ul>
+<div class="card o" style="margin-top:7mm"><div class="h">Request to the board</div><p>Approval to carry this work forward as a thesis.</p></div>
+{{ close() }}
+
+{# 22 #}
+{{ open('References', 'Key references') }}
+<ol class="refs">
+  <li><b>Dennis C-L, et al.</b> Prevalence of antenatal and postnatal anxiety: systematic review and meta-analysis. <i>Br J Psychiatry</i>. 2017;210(5):315–323.</li>
+  <li><b>Lilhore UK, et al.</b> Unveiling the prevalence and risk factors of early stage postpartum depression: a hybrid deep learning approach. <i>Multimed Tools Appl</i>. 2024;83:68281–68315.</li>
+  <li><b>Nasim S, et al.</b> Novel meta learning approach for detecting postpartum depression disorder using questionnaire data. <i>IEEE Access</i>. 2024;12:101247–101259.</li>
+  <li><b>Nayee N, Shah S, Bhaidasna H.</b> Machine learning-based diagnosis of postpartum depression methods and insights. <i>Atlantis Highlights in Engineering</i>. 2026:254–265.</li>
+  <li><b>Shivaprasad S, et al.</b> Explainable machine learning methods to predict postpartum depression risk. <i>Syst Sci Control Eng</i>. 2024;12(1):2427033.</li>
+  <li><b>Zhang W, et al.</b> Machine learning models for the prediction of postpartum depression. <i>JMIR Med Inform</i>. 2020;8(4):e15516.</li>
+  <li><b>Amit G, et al.</b> Estimation of postpartum depression risk from electronic health records using machine learning. <i>BMC Pregnancy Childbirth</i>. 2021;21:630.</li>
+  <li><b>Huang X, et al.</b> Postpartum depression risk prediction using explainable machine learning algorithms. <i>Front Med</i>. 2025;12:1565374.</li>
+  <li><b>Wolpert DH.</b> Stacked generalization. <i>Neural Networks</i>. 1992;5(2):241–259.</li>
+  <li><b>Lundberg SM, Lee S-I.</b> A unified approach to interpreting model predictions. <i>NeurIPS 30</i>. 2017.</li>
+  <li><b>Ribeiro MT, Singh S, Guestrin C.</b> "Why should I trust you?": explaining the predictions of any classifier. <i>KDD</i>. 2016:1135–1144.</li>
+  <li><b>Angelopoulos AN, Bates S.</b> Conformal prediction: a gentle introduction. <i>Found Trends Mach Learn</i>. 2023;16(4):494–591.</li>
+  <li><b>Kapoor S, Narayanan A.</b> Leakage and the reproducibility crisis in machine-learning-based science. <i>Patterns</i>. 2023;4(9):100804.</li>
+  <li><b>Demšar J.</b> Statistical comparisons of classifiers over multiple data sets. <i>J Mach Learn Res</i>. 2006;7:1–30.</li>
+</ol>
+<p class="note">The full list of 22 references is in the written proposal.</p>
+{{ close() }}
+
+{# 23 #}
+<section class="slide end">
+  <div class="big">Thank you</div>
+  <div class="sub">Questions and suggestions are welcome</div>
+  <div class="rule"></div>
+  <div class="t">{{ d.title }}</div>
+</section>
+
+</body>
+</html>

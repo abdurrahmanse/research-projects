@@ -1,0 +1,342 @@
+{% import 'diagrams.j2' as dg %}
+{% set top = importance[0] %}
+{% set c95 = conformal[1] %}
+{% macro blank(value, width='70mm') %}{% if value %}{{ value }}{% else %}<span class="blank" style="width:{{ width }}"></span>{% endif %}{% endmacro %}
+{% macro cite(numbers) %}<span class="cite">[{{ numbers }}]</span>{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ d.title }}</title>
+<style>
+:root { --ink:#1d2433; --soft:#55607a; --line:#d9dee8; --tint:#f3f6fb; --blue:#2a78d6; --navy:#12305a; --orange:#eb6834; --green:#2e9e6b;
+        --serif:"Charter","Iowan Old Style",Georgia,serif; --sans:"Avenir Next","Helvetica Neue",Arial,sans-serif; }
+@page { size: A4; margin: 23mm 22mm 22mm 22mm;
+  @top-left { content: "Research Proposal"; font: 500 8pt "Avenir Next", sans-serif; color: #7a8499; letter-spacing: 0.08em; text-transform: uppercase; }
+  @top-right { content: "{{ d.short_title }}"; font: 8pt "Avenir Next", sans-serif; color: #7a8499; }
+  @bottom-center { content: counter(page); font: 9pt "Avenir Next", sans-serif; color: #55607a; } }
+@page cover { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+html { font-size: 10.8pt; }
+body { margin: 0; font-family: var(--serif); color: var(--ink); line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+p { margin: 0 0 0.7em; text-align: justify; hyphens: auto; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 0.7em; padding-left: 1.4em; } li { margin-bottom: 0.25em; }
+h1 { font: 700 15pt/1.25 var(--sans); color: var(--navy); margin: 8mm 0 3mm; padding-bottom: 1.6mm; border-bottom: 0.45mm solid var(--navy); break-after: avoid; }
+h1 .no { color: var(--orange); margin-right: 2.5mm; }
+h1:first-child { margin-top: 0; }
+h2 { font: 600 11pt/1.3 var(--sans); color: var(--navy); margin: 4.5mm 0 1.6mm; break-after: avoid; }
+.cite { font-family: var(--sans); font-size: 0.82em; color: var(--blue); }
+
+.cover { page: cover; width: 210mm; height: 297mm; padding: 26mm 26mm 22mm; display: flex; flex-direction: column; break-after: page; border-top: 9mm solid var(--navy); }
+.cover .uni { font: 600 13pt var(--sans); color: var(--navy); text-align: center; min-height: 8mm; }
+.cover .dept { font: 400 10.5pt var(--sans); color: var(--soft); text-align: center; margin-top: 2mm; min-height: 6mm; }
+.cover .kind { font: 600 10pt var(--sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--orange); text-align: center; margin-top: 30mm; }
+.cover h1.t { font: 700 21pt/1.28 var(--sans); color: var(--navy); text-align: center; border: 0; margin: 7mm 0 0; padding: 0; }
+.cover .rule { width: 30mm; height: 1.2mm; background: var(--orange); margin: 10mm auto; }
+.cover .purpose { font: italic 11pt/1.5 var(--serif); color: var(--soft); text-align: center; }
+.cover dl { margin: auto 0 0; display: grid; grid-template-columns: 42mm 1fr; row-gap: 3.2mm; font: 400 10.5pt var(--sans); border-top: 0.3mm solid var(--line); padding-top: 7mm; }
+.cover dt { font-weight: 600; color: var(--soft); text-transform: uppercase; font-size: 8.6pt; letter-spacing: 0.08em; padding-top: 0.6mm; }
+.cover dd { margin: 0; }
+.blank { display: inline-block; border-bottom: 0.3mm solid #8a93a6; height: 4.6mm; vertical-align: bottom; }
+
+.abstract { background: var(--tint); border-left: 1.1mm solid var(--navy); padding: 4.5mm 5.5mm; font-size: 10.3pt; }
+.abstract p:last-child { margin-bottom: 0; }
+.kw { font-size: 9.8pt; margin-top: 3mm; text-align: left; }
+.kw b, .lbl { font: 600 8.6pt var(--sans); text-transform: uppercase; letter-spacing: 0.08em; color: var(--soft); }
+.toc { font: 400 9.8pt var(--sans); columns: 2; column-gap: 10mm; margin-top: 2mm; }
+.toc div { margin-bottom: 1.2mm; break-inside: avoid; } .toc b { color: var(--orange); display: inline-block; width: 7mm; font-weight: 600; }
+
+.tbl { margin: 3mm 0 5mm; break-inside: avoid; }
+.cap { font: 400 8.8pt/1.4 var(--sans); color: var(--soft); margin-bottom: 1.5mm; break-after: avoid; }
+.cap b { color: var(--ink); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font: 400 8.8pt/1.35 var(--sans); }
+thead th { text-align: left; font-weight: 600; color: var(--navy); border-top: 0.45mm solid var(--navy); border-bottom: 0.3mm solid var(--navy); padding: 1.5mm 1.8mm; vertical-align: bottom; }
+tbody td { padding: 1.35mm 1.8mm; border-bottom: 0.2mm solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0.45mm solid var(--navy); }
+tr { break-inside: avoid; }
+.r { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { background: #fff3ec; font-weight: 600; }
+tr.total td { font-weight: 700; border-top: 0.3mm solid var(--navy); }
+figure { margin: 4mm 0 5mm; break-inside: avoid; } figure svg { width: 100%; height: auto; }
+figcaption { font: 400 8.8pt/1.4 var(--sans); color: var(--soft); margin-top: 1.5mm; } figcaption b { color: var(--ink); font-weight: 600; }
+svg text { font-family: "Avenir Next","Helvetica Neue",Arial,sans-serif; }
+.box { border-left: 1.1mm solid var(--blue); background: var(--tint); padding: 3mm 4mm; margin: 3mm 0 4.5mm; break-inside: avoid; font-size: 10.1pt; }
+.box.o { border-left-color: var(--orange); background: #fff5ef; }
+.box .h { font: 700 8.6pt var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin-bottom: 1mm; }
+.box p { text-align: left; } .box p:last-child { margin-bottom: 0; }
+.terms { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; font: 400 8.9pt/1.4 var(--sans); margin: 2mm 0 4mm; }
+.terms b { color: var(--navy); }
+
+.bars { font: 400 8.8pt var(--sans); margin: 1mm 0; }
+.brow { display: grid; grid-template-columns: 46mm 1fr 16mm; align-items: center; column-gap: 2.5mm; margin-bottom: 1.3mm; }
+.bt { height: 3.6mm; background: #eef1f6; border-radius: 0 1mm 1mm 0; } .bf { display: block; height: 100%; background: var(--blue); border-radius: 0 1mm 1mm 0; }
+.brow.hl .bf { background: var(--orange); } .brow.hl .bl, .brow.hl .bv { font-weight: 600; } .bv { text-align: right; font-variant-numeric: tabular-nums; }
+
+table.gantt td.m, table.gantt th.m { text-align: center; width: 11mm; padding-left: 0.6mm; padding-right: 0.6mm; }
+.gb { display: block; height: 3.4mm; background: var(--blue); border-radius: 0.8mm; } .gb.done { background: var(--green); }
+.st { color: var(--soft); white-space: nowrap; }
+.legend { font: 400 8.4pt var(--sans); color: var(--soft); margin-top: 1.5mm; } .legend i { display: inline-block; width: 6mm; height: 2.6mm; border-radius: 0.6mm; vertical-align: middle; margin: 0 1.2mm 0 3mm; }
+.refs { font-size: 9.3pt; list-style: none; padding: 0; counter-reset: ref; }
+.refs li { counter-increment: ref; padding-left: 9mm; position: relative; margin-bottom: 1.7mm; text-align: left; }
+.refs li::before { content: "[" counter(ref) "]"; position: absolute; left: 0; font: 400 8.8pt var(--sans); color: var(--blue); }
+.sign { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 16mm; font: 400 9.5pt var(--sans); break-inside: avoid; }
+.sign div { border-top: 0.3mm solid var(--ink); padding-top: 1.5mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="uni">{{ blank(d.university, '110mm') }}</div>
+  <div class="dept">{{ blank(d.department, '90mm') }}</div>
+  <div class="kind">Research Proposal</div>
+  <h1 class="t">{{ d.title }}</h1>
+  <div class="rule"></div>
+  <div class="purpose">A thesis proposal submitted for approval of the research topic and plan</div>
+  <dl>
+    <dt>Submitted by</dt><dd>{{ d.student_name }}</dd>
+    <dt>Student ID</dt><dd>{{ blank(d.student_id, '50mm') }}</dd>
+    <dt>Degree</dt><dd>{{ blank(d.degree) }}</dd>
+    <dt>Session</dt><dd>{{ blank(d.session, '50mm') }}</dd>
+    <dt>Supervisor</dt><dd>{{ blank(d.supervisor) }}</dd>
+    <dt>Date</dt><dd>{{ d.date }}</dd>
+  </dl>
+</div>
+
+<h1>Abstract</h1>
+<div class="abstract">
+  <p><b>Background.</b> Anxiety after childbirth is common and often missed. Short questionnaires are the usual first screening step, and several studies have trained machine-learning models on a public questionnaire dataset of {{ '{:,}'.format(n.rows) }} responses, reporting accuracies of 96.99% to 99.6% {{ cite('6–8') }}.</p>
+  <p><b>Problem.</b> These studies report a high accuracy but usually do not explain individual predictions, do not say how sure the model is, do not test whether one model is really better than another, and do not examine the fact that most rows in the dataset are repeated.</p>
+  <p><b>Aim.</b> This research will build an explainable stacking ensemble (the "Hybrid Stack") to predict a self-reported <i>Feeling anxious</i> answer, and will check how trustworthy its accuracy is.</p>
+  <p><b>Method.</b> Seven models will be compared under one protocol. The proposed model combines CatBoost, XGBoost, random forest and a neural network through a logistic-regression meta-learner. It will be evaluated with cross-validation, statistical tests, SHAP and LIME explanations, conformal prediction for uncertainty, and a duplicate-aware (grouped) validation.</p>
+  <p><b>Pilot result.</b> A pilot run is complete. The Hybrid Stack reached {{ test[H].accuracy | f2 }}% test accuracy (95% CI {{ n.ci }}%), similar to earlier studies. However, {{ n.twin_share | f1 }}% of test people had an identical answer pattern in the training data. When repeated patterns were kept apart, accuracy fell to {{ robust[H].grouped | f1 }}%.</p>
+  <p><b>Expected contribution.</b> A reproducible, explainable and honestly evaluated screening model, and evidence that accuracies on this benchmark should be reported with duplicate-aware validation.</p>
+</div>
+<p class="kw"><b>Keywords</b> &nbsp; postpartum anxiety · machine learning · stacking ensemble · explainable AI · SHAP · LIME · conformal prediction · data leakage · duplicate-aware validation</p>
+
+<h2 style="margin-top:7mm">Contents</h2>
+<div class="toc">
+  {% for t in ['Introduction', 'Problem Statement', 'Research Questions and Objectives', 'Literature Review', 'Research Gap', 'Proposed Methodology', 'Preliminary Results', 'Expected Outcomes and Significance', 'Scope and Limitations', 'Ethical Considerations', 'Time Schedule', 'Budget', 'Conclusion'] %}
+  <div><b>{{ loop.index }}</b>{{ t }}</div>
+  {% endfor %}
+  <div><b></b>References</div>
+</div>
+
+<h1 style="break-before:page"><span class="no">1</span>Introduction</h1>
+<p>The months after childbirth are a high-risk period for a mother's mental health. A meta-analysis of 102 studies found that about 15% of women report anxiety symptoms in the first 24 weeks after birth {{ cite('1') }}. Anxiety in this period is easy to miss, because poor sleep, worry and irritability are often seen as a normal part of caring for a newborn.</p>
+<p>Screening usually starts with a short questionnaire. Because questionnaires are cheap and quick, researchers have asked whether a machine-learning (ML) model can read the answers and flag women who may need help. Reviews of this field show that ML is widely used for postpartum mental-health prediction {{ cite('2') }}, with moderate performance on clinical data, for example an area under the ROC curve (AUC) of 0.78 in a cohort of 508 women {{ cite('3') }} and 0.72–0.74 in 266,544 health records {{ cite('4') }}.</p>
+<p>In contrast, studies on one public questionnaire dataset report almost perfect accuracy, up to 99.6% {{ cite('6') }}. Such a high number looks like a solved problem. This research starts from a simple question: <b>can that number be trusted?</b> A screening model is useful only if it is accurate on new women, can explain its decision, and knows when it is unsure.</p>
+<div class="terms">
+  <div><b>Stacking ensemble:</b> several models whose outputs are combined by one more model.</div>
+  <div><b>Explainable AI (XAI):</b> methods that show which inputs led to a prediction.</div>
+  <div><b>Conformal prediction:</b> a method that lets a model say "I am not sure".</div>
+  <div><b>Data leakage:</b> test information reaching the model during training, which inflates accuracy.</div>
+</div>
+
+<h1><span class="no">2</span>Problem Statement</h1>
+<p>Existing studies on this dataset mainly report one accuracy from one random train/test split. Four problems remain.</p>
+<ol>
+  <li><b>Black-box predictions.</b> A clinician cannot act on "the model says anxious" without knowing why.</li>
+  <li><b>No uncertainty.</b> Every prediction is given with full confidence, even for borderline cases.</li>
+  <li><b>No statistical evidence.</b> Without a confidence interval or a significance test, a difference such as 98.7% versus 99.6% on about 300 test people may be pure chance.</li>
+  <li><b>Repeated records.</b> Of the {{ '{:,}'.format(n.rows) }} responses, only {{ n.unique_patterns }} answer patterns are unique. A random split places copies of the same pattern in both training and test data, so a model can score highly by memorising.</li>
+</ol>
+<div class="box o">
+  <div class="h">Core problem</div>
+  <p>The reported accuracy of postpartum anxiety screening models on this dataset may be over-optimistic, unexplained and over-confident. No study has examined these issues together.</p>
+</div>
+
+<h1><span class="no">3</span>Research Questions and Objectives</h1>
+<h2>Research questions</h2>
+<div class="tbl">
+  <table>
+    <tbody>
+      <tr><td style="width:11mm"><b>RQ1</b></td><td>Which of seven models predicts the <i>Feeling anxious</i> answer best, and are the differences statistically significant?</td></tr>
+      <tr><td><b>RQ2</b></td><td>Which questionnaire answers drive the predictions, and do SHAP and LIME give the same explanation?</td></tr>
+      <tr><td><b>RQ3</b></td><td>When SHAP and LIME disagree, which one is more faithful to the model, more stable and faster?</td></tr>
+      <tr><td><b>RQ4</b></td><td>Can the model give reliable probabilities and honest uncertainty, and is it equally accurate across age groups?</td></tr>
+      <tr><td><b>RQ5</b></td><td>How much accuracy remains when no answer pattern is shared between training and test data?</td></tr>
+    </tbody>
+  </table>
+</div>
+<h2>General objective</h2>
+<p>To develop and evaluate an explainable, uncertainty-aware stacking ensemble for postpartum anxiety screening from questionnaire data, and to measure how far its accuracy holds for unseen answer patterns.</p>
+<h2>Specific objectives</h2>
+<ol>
+  <li>To build seven classifiers, from logistic regression to the proposed Hybrid Stack, under one identical protocol.</li>
+  <li>To compare them with cross-validation, confidence intervals and statistical tests.</li>
+  <li>To explain the proposed model with SHAP and LIME and compare the two methods with numbers.</li>
+  <li>To add calibration, conformal prediction, a counterfactual example and an age-group check.</li>
+  <li>To measure the effect of repeated answer patterns using grouped cross-validation.</li>
+  <li>To keep the whole study reproducible with fixed random seeds and pinned software versions.</li>
+</ol>
+
+<h1><span class="no">4</span>Literature Review</h1>
+<p><b>Studies on the same dataset.</b> Table 1 summarises four published studies that use the same {{ '{:,}'.format(n.rows) }}-row Kaggle questionnaire {{ cite('22') }}. All report accuracy of about 97% or more.</p>
+<div class="tbl">
+  <div class="cap"><b>Table 1.</b> Published studies on the same questionnaire dataset. Results are as stated in each paper's abstract.</div>
+  <table>
+    <thead><tr><th style="width:33mm">Study</th><th>Method</th><th style="width:27mm">Reported accuracy</th><th style="width:44mm">Not reported in the abstract</th></tr></thead>
+    <tbody>
+      <tr><td>Lilhore et al., 2024 {{ cite('6') }}</td><td>Hybrid deep learning: transfer learning with CNN and bidirectional LSTM</td><td>99.6%</td><td>Explanation, uncertainty, repeated records</td></tr>
+      <tr><td>Nasim et al., 2024 {{ cite('7') }}</td><td>MDKR meta-learner: decision tree, KNN and random forest feeding an MLP</td><td>99%</td><td>Explanation, uncertainty, repeated records</td></tr>
+      <tr><td>Nayee et al., 2026 {{ cite('8') }}</td><td>XGBoost and random forest with recursive feature elimination</td><td>96.99%</td><td>Explanation, statistical tests, repeated records</td></tr>
+      <tr><td>Shivaprasad et al., 2024 {{ cite('9') }}</td><td>Stacked classifiers with four XAI methods (SHAP, LIME, ELI5, Anchor)</td><td>97%</td><td>Numerical comparison of XAI methods, uncertainty, repeated records</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><b>Wider postpartum ML research.</b> Studies on clinical data report more modest results: AUC 0.78 {{ cite('3') }}, AUC 0.72–0.74 rising to 0.84 when combined with a screening scale {{ cite('4') }}, and AUC 0.955 in a single-hospital study of 1,065 women that used SHAP {{ cite('5') }}. The large gap between these results and 99% on the Kaggle questionnaire suggests that the questionnaire benchmark is unusually easy and should be examined carefully.</p>
+<p><b>Methods this research builds on.</b> Stacking combines different models through a meta-learner {{ cite('10') }}; XGBoost and CatBoost are strong tree-boosting methods {{ cite('11, 12') }}, and Optuna automates hyper-parameter search {{ cite('13') }}. SHAP {{ cite('14') }} and LIME {{ cite('15') }} explain single predictions, but different explanation methods can disagree with each other {{ cite('16') }}. Conformal prediction gives prediction sets with a coverage guarantee {{ cite('17') }}, and counterfactual explanations show what would have to change for a different outcome {{ cite('18') }}. Demšar recommends non-parametric tests for comparing classifiers {{ cite('19') }}. Data leakage is a known cause of over-optimistic results in ML-based science {{ cite('20') }}, and the TRIPOD+AI guideline sets reporting standards for prediction models {{ cite('21') }}.</p>
+
+<h1><span class="no">5</span>Research Gap</h1>
+<div class="tbl">
+  <div class="cap"><b>Table 2.</b> Gaps in earlier work on this dataset and how this research addresses each.</div>
+  <table>
+    <thead><tr><th style="width:8mm">#</th><th style="width:60mm">Gap in earlier studies</th><th>What this research will do</th></tr></thead>
+    <tbody>
+      <tr><td>G1</td><td>High accuracy from black-box models {{ cite('6–8') }}</td><td>Explain every prediction of the proposed model with SHAP and LIME</td></tr>
+      <tr><td>G2</td><td>XAI methods are shown but not compared {{ cite('9') }}</td><td>Measure SHAP against LIME on agreement, faithfulness, stability and speed</td></tr>
+      <tr><td>G3</td><td>No statement of uncertainty</td><td>Calibration analysis and conformal prediction sets</td></tr>
+      <tr><td>G4</td><td>Model ranking without statistical tests</td><td>Friedman, Wilcoxon–Holm and McNemar tests, and a bootstrap confidence interval</td></tr>
+      <tr class="hl"><td>G5</td><td>Repeated answer patterns are not analysed</td><td>Report duplicate-aware grouped validation next to the standard result</td></tr>
+      <tr><td>G6</td><td>No subgroup check</td><td>Report accuracy in every age group</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Gap G5 is the main novelty. To the best of our knowledge from the abstracts reviewed, no earlier study on this dataset reports the effect of its repeated records.</p>
+
+<h1><span class="no">6</span>Proposed Methodology</h1>
+<h2>6.1 Research design</h2>
+<p>This is a quantitative, experimental study on secondary (public) data. Figure 1 shows the ten steps.</p>
+<figure>{{ dg.pipeline(n) }}<figcaption><b>Figure 1.</b> Research pipeline. Every step that learns from data uses the training data only.</figcaption></figure>
+<h2>6.2 Dataset</h2>
+<p>The Kaggle <i>PostPartum Depression</i> dataset {{ cite('22') }} contains {{ '{:,}'.format(n.rows) }} questionnaire responses with an age band and nine questions about mood, sleep, appetite, guilt, bonding with the baby and suicide attempt. The target is the answer to <i>Feeling anxious</i> (Yes: {{ n.anxious }}, {{ n.anxious_share | f1 }}%; No: {{ n.not_anxious }}). The other {{ n.features }} columns are the input features. The {{ n.missing_cells }} empty cells are kept as a separate "No answer" category, and no row is deleted.</p>
+<h2>6.3 Models</h2>
+<p>Seven models will compete: (1) logistic regression as a simple baseline, (2) random forest, (3) XGBoost, (4) LightGBM, (5) CatBoost, (6) a multilayer perceptron (MLP) neural network, and (7) the proposed <b>Hybrid Stack</b> (Figure 2). In the Hybrid Stack, four different models each give a probability, and a logistic regression learns how much to trust each of them. The combiner is trained only on predictions that each base model made for people it had not seen, which prevents it from rewarding memorisation.</p>
+<figure>{{ dg.stack() }}<figcaption><b>Figure 2.</b> The proposed Hybrid Stack.</figcaption></figure>
+<h2>6.4 Validation and statistics</h2>
+<ul>
+  <li><b>Split:</b> stratified 80% training ({{ '{:,}'.format(n.train_n) }} people) and 20% test ({{ n.test_n }} people). The test set is used once.</li>
+  <li><b>Tuning:</b> Optuna on the training data only (XGBoost and LightGBM, 25 trials each).</li>
+  <li><b>Comparison:</b> 10-fold stratified cross-validation, reported as mean and standard deviation.</li>
+  <li><b>Metrics:</b> accuracy, balanced accuracy, precision, recall, specificity, F1, MCC, ROC-AUC and Brier score.</li>
+  <li><b>Tests:</b> Friedman test, Wilcoxon signed-rank test with Holm correction, McNemar test, and a bootstrap 95% confidence interval.</li>
+</ul>
+<h2>6.5 Explainability and trust</h2>
+<ul>
+  <li><b>SHAP and LIME</b> for 100 test people, compared on agreement, faithfulness (does removing the top-ranked answers really change the prediction?), stability and speed.</li>
+  <li><b>Conformal prediction</b> at 90%, 95% and 99% target coverage, plus a calibration curve.</li>
+  <li><b>Counterfactual example</b> and <b>accuracy by age group</b>.</li>
+</ul>
+<h2>6.6 Duplicate-aware validation</h2>
+<p>All models will be re-evaluated with grouped 5-fold cross-validation, where every answer pattern is kept entirely in training or entirely in test (Figure 3). This estimates accuracy for a woman whose combination of answers the model has never seen.</p>
+<figure>{{ dg.split() }}<figcaption><b>Figure 3.</b> Random and grouped splitting. Each colour is one answer pattern.</figcaption></figure>
+<h2>6.7 Tools</h2>
+<p>Python 3.11 with scikit-learn, XGBoost, LightGBM, CatBoost, Optuna, SHAP and LIME, in a Jupyter notebook. All library versions are pinned and the random seed is fixed at 42.</p>
+
+<h1><span class="no">7</span>Preliminary Results</h1>
+<p>A pilot implementation of the full pipeline has been completed. Its results show that the plan is feasible and already answer part of the research questions.</p>
+<div class="tbl">
+  <div class="cap"><b>Table 3.</b> Pilot results of the seven models (accuracy in %). Grouped CV is the duplicate-aware result.</div>
+  <table>
+    <thead><tr><th>Model</th><th class="r">10-fold CV</th><th class="r">Test</th><th class="r">F1</th><th class="r">ROC-AUC</th><th class="r">Grouped CV</th></tr></thead>
+    <tbody>
+      {% for m in models %}
+      <tr{% if m == H %} class="hl"{% endif %}><td>{{ m }}</td><td class="r">{{ cv[m].mean | f2 }} &plusmn; {{ cv[m].std | f2 }}</td><td class="r">{{ test[m].accuracy | f2 }}</td><td class="r">{{ test[m].f1 | f2 }}</td><td class="r">{{ test[m].roc_auc | f3 }}</td><td class="r">{{ robust[m].grouped | f2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><b>Accuracy (RQ1).</b> The Hybrid Stack reached {{ test[H].accuracy | f2 }}% on the test set (95% CI {{ n.ci }}%). It is significantly better than logistic regression but not significantly different from the other five models.</li>
+  <li><b>Explanation (RQ2, RQ3).</b> SHAP and LIME both rank <i>{{ top.question }}</i> as the most important question. They agree strongly overall (rank correlation {{ agreement['Global Spearman'] | f3 }}) but less for individual people ({{ agreement['Per-person Spearman'] | f3 }}). SHAP is more faithful to the model.</li>
+  <li><b>Uncertainty (RQ4).</b> With a 95% target, conformal prediction covered {{ c95.actual | f1 }}% of test people.</li>
+  <li><b>Repeated records (RQ5).</b> {{ n.twin_share | f1 }}% of test people have an identical answer pattern in the training set. With grouped validation, accuracy falls from about 98% to {{ n.grouped_low | f1 }}–{{ n.grouped_high | f1 }}% for the six non-linear models (Figure 4).</li>
+</ul>
+<figure>
+  {{ dg.bars([('Test set (random split)', test[H].accuracy, false), ('10-fold CV (random folds)', cv[H].mean, false), ('Grouped CV (unseen patterns)', robust[H].grouped, true), ('Always predicting "anxious"', n.anxious_share, false)], 0, 100) }}
+  <figcaption><b>Figure 4.</b> Accuracy of the Hybrid Stack under different evaluation protocols. The orange bar is the realistic estimate for a new answer pattern.</figcaption>
+</figure>
+<div class="box">
+  <div class="h">What the pilot shows</div>
+  <p>The proposed model matches published accuracy under the usual protocol. The more important finding is that a large part of that accuracy comes from repeated records. This is why duplicate-aware validation is central to the proposed thesis.</p>
+</div>
+
+<h1><span class="no">8</span>Expected Outcomes and Significance</h1>
+<ul>
+  <li><b>A validated model.</b> A documented stacking ensemble with results under both standard and duplicate-aware validation.</li>
+  <li><b>A measured XAI comparison.</b> Evidence on whether SHAP or LIME is the better choice for this kind of model.</li>
+  <li><b>An honest benchmark.</b> A realistic accuracy estimate for this widely used dataset, useful to every later study.</li>
+  <li><b>A reusable framework.</b> A leakage-aware evaluation procedure that can be applied to other health survey datasets.</li>
+  <li><b>Academic output.</b> A thesis and one research paper prepared for a peer-reviewed venue.</li>
+</ul>
+<p>The work is significant for researchers, who get a more reliable way to evaluate screening models, and in the long term for health workers, who need tools that explain their decisions and admit uncertainty.</p>
+
+<h1><span class="no">9</span>Scope and Limitations</h1>
+<ul>
+  <li><b>The label is not a diagnosis.</b> The target is one self-reported questionnaire answer, not a clinician's assessment.</li>
+  <li><b>One public dataset.</b> How the data were collected is not fully documented, and there is no external validation set.</li>
+  <li><b>Small effective sample.</b> Only {{ n.unique_patterns }} distinct answer patterns exist.</li>
+  <li><b>Few features.</b> Age band is the only demographic variable, so fairness can be checked only by age.</li>
+  <li><b>Research use only.</b> The model is not a medical device and will not be used to assess any individual.</li>
+</ul>
+<p>Within these limits the study can make reliable claims about model evaluation on this benchmark. It does not claim clinical effectiveness.</p>
+
+<h1><span class="no">10</span>Ethical Considerations</h1>
+<p>The dataset is public and contains no names or direct identifiers. It includes sensitive self-reported mental-health answers, among them a question on suicide attempt. The raw file will never be modified, results will be reported only in aggregate, and no attempt will be made to identify any person. Institutional ethical clearance will be obtained if the university requires it for secondary data. All sources will be cited and all results will be reported honestly, including results that weaken the headline accuracy.</p>
+
+<h1><span class="no">11</span>Time Schedule</h1>
+<p>The work is planned over six months (M1–M6). Activities already completed in the pilot are shown in green.</p>
+<div class="tbl">
+  <div class="cap"><b>Table 4.</b> Work plan.</div>
+  {{ dg.gantt() }}
+  <div class="legend"><i style="background:#2e9e6b;margin-left:0"></i>completed or partly completed in the pilot <i style="background:#2a78d6"></i>planned</div>
+</div>
+
+<h1><span class="no">12</span>Budget</h1>
+<p>The research uses public data and free software, so the cost is low. The figures below are estimates.</p>
+<div class="tbl">
+  <div class="cap"><b>Table 5.</b> Estimated budget ({{ d.currency }}).</div>
+  <table>
+    <thead><tr><th style="width:52mm">Item</th><th>Description</th><th class="r" style="width:30mm">Estimated cost</th></tr></thead>
+    <tbody>
+      {% for item, desc, cost in dg.budget %}
+      <tr><td>{{ item }}</td><td>{{ desc }}</td><td class="r">{{ '{:,}'.format(cost) }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td>Total</td><td></td><td class="r">{{ '{:,}'.format(dg.budget | map(attribute=2) | sum) }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h1><span class="no">13</span>Conclusion</h1>
+<p>Earlier studies report near-perfect accuracy for postpartum screening on a public questionnaire dataset, but they leave open whether that accuracy can be trusted. This research proposes an explainable stacking ensemble and evaluates it from four sides: accuracy with statistical evidence, explanation quality, uncertainty, and robustness to repeated records. The pilot shows that the plan is feasible and that the last point changes how results on this dataset should be read. Approval is requested to carry this work forward as a thesis.</p>
+
+<div class="sign"><div>Student's signature and date</div><div>Supervisor's signature and date</div></div>
+
+<h1 style="break-before:page">References</h1>
+<ol class="refs">
+  <li>Dennis C-L, Falah-Hassani K, Shiri R. Prevalence of antenatal and postnatal anxiety: systematic review and meta-analysis. <i>British Journal of Psychiatry</i>. 2017;210(5):315–323. doi:10.1192/bjp.bp.116.187179</li>
+  <li>Saqib K, Khan AF, Butt ZA. Machine learning methods for predicting postpartum depression: scoping review. <i>JMIR Mental Health</i>. 2021;8(11):e29838. doi:10.2196/29838</li>
+  <li>Zhang W, Liu H, Silenzio V, Qiu P, Gong W. Machine learning models for the prediction of postpartum depression: application and comparison based on a cohort study. <i>JMIR Medical Informatics</i>. 2020;8(4):e15516. doi:10.2196/15516</li>
+  <li>Amit G, Girshovitz I, Marcus K, Zhang Y, Pathak J, Bar V, Akiva P. Estimation of postpartum depression risk from electronic health records using machine learning. <i>BMC Pregnancy and Childbirth</i>. 2021;21:630. doi:10.1186/s12884-021-04087-8</li>
+  <li>Huang X, Zhang L, Zhang C, Li J, Li C. Postpartum depression risk prediction using explainable machine learning algorithms. <i>Frontiers in Medicine</i>. 2025;12:1565374. doi:10.3389/fmed.2025.1565374</li>
+  <li>Lilhore UK, Dalal S, Faujdar N, Simaiya S, Dahiya M, Tomar S, Hashmi A. Unveiling the prevalence and risk factors of early stage postpartum depression: a hybrid deep learning approach. <i>Multimedia Tools and Applications</i>. 2024;83(26):68281–68315. doi:10.1007/s11042-024-18182-3</li>
+  <li>Nasim S, Al-Shamayleh AS, Thalji N, Raza A, Abualigah L, Alzahrani AI, et al. Novel meta learning approach for detecting postpartum depression disorder using questionnaire data. <i>IEEE Access</i>. 2024;12:101247–101259. doi:10.1109/ACCESS.2024.3427685</li>
+  <li>Nayee N, Shah S, Bhaidasna H. Machine learning-based diagnosis of postpartum depression methods and insights. <i>Atlantis Highlights in Engineering</i>. 2026:254–265. doi:10.2991/978-94-6239-727-9_19</li>
+  <li>Shivaprasad S, Chadaga K, Sampathila N, Prabhu S, Chadaga PR, Swathi KS. Explainable machine learning methods to predict postpartum depression risk. <i>Systems Science &amp; Control Engineering</i>. 2024;12(1):2427033. doi:10.1080/21642583.2024.2427033</li>
+  <li>Wolpert DH. Stacked generalization. <i>Neural Networks</i>. 1992;5(2):241–259. doi:10.1016/S0893-6080(05)80023-1</li>
+  <li>Chen T, Guestrin C. XGBoost: a scalable tree boosting system. In: <i>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</i>. 2016:785–794. doi:10.1145/2939672.2939785</li>
+  <li>Prokhorenkova L, Gusev G, Vorobev A, Dorogush AV, Gulin A. CatBoost: unbiased boosting with categorical features. In: <i>Advances in Neural Information Processing Systems 31</i>. 2018.</li>
+  <li>Akiba T, Sano S, Yanase T, Ohta T, Koyama M. Optuna: a next-generation hyperparameter optimization framework. In: <i>Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</i>. 2019:2623–2631. doi:10.1145/3292500.3330701</li>
+  <li>Lundberg SM, Lee S-I. A unified approach to interpreting model predictions. In: <i>Advances in Neural Information Processing Systems 30</i>. 2017.</li>
+  <li>Ribeiro MT, Singh S, Guestrin C. "Why should I trust you?": explaining the predictions of any classifier. In: <i>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</i>. 2016:1135–1144. doi:10.1145/2939672.2939778</li>
+  <li>Krishna S, Han T, Gu A, Wu S, Jabbari S, Lakkaraju H. The disagreement problem in explainable machine learning: a practitioner's perspective. arXiv:2202.01602. 2022.</li>
+  <li>Angelopoulos AN, Bates S. Conformal prediction: a gentle introduction. <i>Foundations and Trends in Machine Learning</i>. 2023;16(4):494–591. doi:10.1561/2200000101</li>
+  <li>Wachter S, Mittelstadt B, Russell C. Counterfactual explanations without opening the black box: automated decisions and the GDPR. <i>SSRN Electronic Journal</i>. 2017. doi:10.2139/ssrn.3063289</li>
+  <li>Demšar J. Statistical comparisons of classifiers over multiple data sets. <i>Journal of Machine Learning Research</i>. 2006;7:1–30.</li>
+  <li>Kapoor S, Narayanan A. Leakage and the reproducibility crisis in machine-learning-based science. <i>Patterns</i>. 2023;4(9):100804. doi:10.1016/j.patter.2023.100804</li>
+  <li>Collins GS, Moons KGM, Dhiman P, Riley RD, Beam AL, Van Calster B, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. <i>BMJ</i>. 2024;385:e078378. doi:10.1136/bmj-2023-078378</li>
+  <li>PostPartum Depression [dataset]. Kaggle. https://www.kaggle.com/datasets/parvezalmuqtadir2348/postpartum-depression</li>
+</ol>
+
+</body>
+</html>

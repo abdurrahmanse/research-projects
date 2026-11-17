@@ -1,0 +1,100 @@
+{# Diagrams shared by the proposal and the slides. All drawn as inline SVG. #}
+{% macro box(x, y, w, h, title, lines=[], fill='#ffffff', stroke='#2a78d6', tcolor='#12305a', lcolor='#55607a') %}
+<rect x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}" rx="6" fill="{{ fill }}" stroke="{{ stroke }}" stroke-width="1.4"/>
+<text x="{{ x + w / 2 }}" y="{{ y + (23 if lines else h / 2 + 5) }}" text-anchor="middle" font-size="13.5" font-weight="600" fill="{{ tcolor }}">{{ title }}</text>
+{% for line in lines %}<text x="{{ x + w / 2 }}" y="{{ y + 41 + loop.index0 * 15 }}" text-anchor="middle" font-size="11.5" fill="{{ lcolor }}">{{ line }}</text>{% endfor %}
+{% endmacro %}
+
+{% macro arrowdef() %}<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55607a"/></marker></defs>{% endmacro %}
+
+{% macro pipeline(n) %}
+<svg viewBox="0 0 760 262" role="img">
+  {{ arrowdef() }}
+  {% set row1 = [('1 · Data', [n.rows ~ ' responses', '9 questions + target']), ('2 · Clean', ['drop timestamp', 'keep "No answer"']), ('3 · Split', ['80% train / 20% test', 'stratified']), ('4 · Seven models', ['encoding inside', 'each pipeline']), ('5 · Tune', ['Optuna search', 'on training data only'])] %}
+  {% set row2 = [('6 · Compare', ['10-fold', 'cross-validation']), ('7 · Final test', ['held-out 20%', 'used once']), ('8 · Statistics', ['significance tests', 'confidence interval']), ('9 · Explain', ['SHAP vs LIME', 'compared with numbers']), ('10 · Trust & audit', ['uncertainty, fairness,', 'grouped validation'])] %}
+  <text x="0" y="13" font-size="11" font-weight="600" fill="#eb6834" letter-spacing="1.5">BUILD</text>
+  {% for title, lines in row1 %}
+    {{ box(loop.index0 * 154, 22, 138, 78, title, lines, fill='#f3f6fb') }}
+    {% if not loop.last %}<line x1="{{ loop.index0 * 154 + 140 }}" y1="61" x2="{{ loop.index0 * 154 + 152 }}" y2="61" stroke="#55607a" stroke-width="1.3" marker-end="url(#ah)"/>{% endif %}
+  {% endfor %}
+  <path d="M685 100 L685 132 L69 132 L69 168" fill="none" stroke="#55607a" stroke-width="1.3" marker-end="url(#ah)"/>
+  <text x="84" y="160" font-size="11" font-weight="600" fill="#eb6834" letter-spacing="1.5">EVALUATE</text>
+  {% for title, lines in row2 %}
+    {{ box(loop.index0 * 154, 172, 138, 78, title, lines, stroke=('#eb6834' if loop.last else '#2a78d6'), fill=('#fff3ec' if loop.last else '#ffffff')) }}
+    {% if not loop.last %}<line x1="{{ loop.index0 * 154 + 140 }}" y1="211" x2="{{ loop.index0 * 154 + 152 }}" y2="211" stroke="#55607a" stroke-width="1.3" marker-end="url(#ah)"/>{% endif %}
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{% macro stack() %}
+<svg viewBox="0 0 760 310" role="img">
+  {{ arrowdef() }}
+  {{ box(0, 112, 132, 82, 'Survey answers', ['9 questions', 'one-hot encoded'], fill='#f3f6fb') }}
+  {% for name, sub in [('CatBoost', 'boosting'), ('XGBoost', 'boosting, tuned'), ('Random Forest', 'bagging'), ('MLP', 'neural network')] %}
+    {{ box(212, 8 + loop.index0 * 74, 150, 58, name, [sub]) }}
+    <line x1="132" y1="153" x2="210" y2="{{ 37 + loop.index0 * 74 }}" stroke="#55607a" stroke-width="1.1" marker-end="url(#ah)"/>
+    <line x1="362" y1="{{ 37 + loop.index0 * 74 }}" x2="436" y2="{{ 129 + loop.index0 * 16 }}" stroke="#55607a" stroke-width="1.1" marker-end="url(#ah)"/>
+  {% endfor %}
+  {{ box(438, 100, 156, 106, 'Meta-learner', ['logistic regression', 'learns how much to', 'trust each model'], fill='#fff3ec', stroke='#eb6834') }}
+  <line x1="594" y1="153" x2="636" y2="153" stroke="#55607a" stroke-width="1.3" marker-end="url(#ah)"/>
+  {{ box(638, 112, 122, 82, 'P(anxious)', ['final probability'], fill='#12305a', stroke='#12305a', tcolor='#ffffff', lcolor='#b9cbe4') }}
+  <text x="287" y="304" text-anchor="middle" font-size="11" font-weight="600" fill="#2a78d6" letter-spacing="1">LEVEL 0 · FOUR BASE MODELS</text>
+  <text x="516" y="304" text-anchor="middle" font-size="11" font-weight="600" fill="#eb6834" letter-spacing="1">LEVEL 1 · COMBINER</text>
+</svg>
+{% endmacro %}
+
+{% macro split() %}
+<svg viewBox="0 0 760 206" role="img">
+  {% set colours = ['#2a78d6', '#eb6834', '#2e9e6b', '#8a5cc7', '#d4a017'] %}
+  <text x="0" y="14" font-size="13" font-weight="600" fill="#12305a">Random split (used by earlier studies): copies of one pattern land on both sides</text>
+  <rect x="0" y="24" width="520" height="62" rx="5" fill="#f3f6fb" stroke="#d9dee8"/><rect x="540" y="24" width="220" height="62" rx="5" fill="#fff5ef" stroke="#f3c7b3"/>
+  <text x="10" y="40" font-size="10" fill="#55607a">TRAIN</text><text x="550" y="40" font-size="10" fill="#55607a">TEST</text>
+  {% for c in [0,1,2,0,3,1,0,4,2,1,3,0,2,4,1] %}<circle cx="{{ 26 + loop.index0 * 33 }}" cy="63" r="10" fill="{{ colours[c] }}"/>{% endfor %}
+  {% for c in [0,1,2,3,0,1] %}<circle cx="{{ 566 + loop.index0 * 33 }}" cy="63" r="10" fill="{{ colours[c] }}"/>{% endfor %}
+  <text x="0" y="124" font-size="13" font-weight="600" fill="#12305a">Grouped split (added by this study): each pattern stays on one side</text>
+  <rect x="0" y="134" width="520" height="62" rx="5" fill="#f3f6fb" stroke="#d9dee8"/><rect x="540" y="134" width="220" height="62" rx="5" fill="#fff5ef" stroke="#f3c7b3"/>
+  <text x="10" y="150" font-size="10" fill="#55607a">TRAIN</text><text x="550" y="150" font-size="10" fill="#55607a">TEST</text>
+  {% for c in [0,0,0,0,0,1,1,1,1,1,2,2,2,2,2] %}<circle cx="{{ 26 + loop.index0 * 33 }}" cy="173" r="10" fill="{{ colours[c] }}"/>{% endfor %}
+  {% for c in [3,3,3,4,4,4] %}<circle cx="{{ 566 + loop.index0 * 33 }}" cy="173" r="10" fill="{{ colours[c] }}"/>{% endfor %}
+</svg>
+{% endmacro %}
+
+{# Horizontal bars with the value written beside each bar. rows = [(label, value, highlight)] #}
+{% macro bars(rows, lo=0, hi=100, unit='%', digits=2) %}
+<div class="bars">
+  {% for label, value, hl in rows %}
+  <div class="brow{{ ' hl' if hl else '' }}"><span class="bl">{{ label }}</span><span class="bt"><span class="bf" style="width:{{ ((value - lo) / (hi - lo) * 100) | round(2) }}%"></span></span><span class="bv">{{ ('%.' ~ digits ~ 'f') | format(value) }}{{ unit }}</span></div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% set schedule = [
+  ('Literature review and reference verification', [1, 2], 'Draft done'),
+  ('Data audit and data card', [1], 'Done in pilot'),
+  ('Model development and tuning (seven models)', [2, 3], 'Done in pilot'),
+  ('Repeated and grouped validation, statistical tests', [3, 4], 'Partly done'),
+  ('Explainability and uncertainty analysis', [4], 'Partly done'),
+  ('Thesis writing', [4, 5, 6], 'Planned'),
+  ('Research paper draft and submission', [5, 6], 'Planned'),
+  ('Final review and thesis defense', [6], 'Planned'),
+] %}
+{% macro gantt() %}
+<table class="gantt">
+  <thead><tr><th>Activity</th>{% for m in range(1, 7) %}<th class="m">M{{ m }}</th>{% endfor %}<th>Status</th></tr></thead>
+  <tbody>
+    {% for name, months, status in schedule %}
+    <tr><td>{{ name }}</td>{% for m in range(1, 7) %}<td class="m">{% if m in months %}<span class="gb{{ ' done' if 'one' in status else '' }}"></span>{% endif %}</td>{% endfor %}<td class="st">{{ status }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% set budget = [
+  ('Dataset', 'Public Kaggle dataset', 0),
+  ('Software', 'Python and open-source libraries', 0),
+  ('Computing', 'Personal laptop; no paid cloud needed', 0),
+  ('Internet and literature access', '6 months', 3000),
+  ('Printing and binding', 'Proposal, drafts and final thesis copies', 5000),
+  ('Publication', 'Conference registration or journal fee (if accepted)', 15000),
+  ('Contingency', 'Unplanned small costs', 2000),
+] %}

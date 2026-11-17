@@ -1,4 +1,4 @@
-# Explainable Hybrid Stacking Ensemble for Postpartum Anxiety Screening
+# Explainable and Leakage-Aware Ensemble Learning for Postpartum Anxiety Screening
 
 **Status:** analysis complete · **Last run:** 2026-11-11 · **Author:** _your name, supervisor, institution_
 
@@ -90,7 +90,8 @@ Other limits: the label is one self-reported question, not a clinical diagnosis;
 ├── notebooks/       postpartum_anxiety_xai_study.ipynb  (57 small tasks, one per cell)
 ├── results/         21 figures (PNG) and 17 tables (CSV) written by the notebook
 ├── research/        literature review and research gaps
-└── book/            the project book (PDF), its template and build script
+├── book/            the project book (PDF), its template and build script
+└── proposal/        research proposal and defense slides (PDF), templates and build script
 ```
 
 ## Reproduce
