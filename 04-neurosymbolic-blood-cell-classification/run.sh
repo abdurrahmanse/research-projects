@@ -14,9 +14,9 @@ fi
 uv pip install -q --python .venv/bin/python -r requirements.txt
 
 mkdir -p results
-export JUPYTER_PATH="$PWD/.venv/share/jupyter"
+.venv/bin/python -m ipykernel install --user --name blood-cell-nesy --display-name "Blood Cell NeSy (project 04)"
 NOTEBOOK=notebooks/neurosymbolic_blood_cells
 .venv/bin/python ../tools/make_notebook.py "$NOTEBOOK.py" "$NOTEBOOK.ipynb"
 # no per-cell time limit: the cross-validation cell is long
-.venv/bin/python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 "$NOTEBOOK.ipynb"
+.venv/bin/python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=blood-cell-nesy "$NOTEBOOK.ipynb"
 echo "Done. Outputs are in the notebook and in results/"

@@ -43,7 +43,7 @@ It needs `uv`. Pretrained weights download from the Hugging Face Hub on the firs
 sh run.sh
 ```
 
-To run inside VS Code, choose `.venv/bin/python` of this folder as the notebook kernel.
+To run inside VS Code, choose the kernel **Blood Cell NeSy (project 04)** (`run.sh` registers it).
 
 Data details: [research/DATA_CARD.md](research/DATA_CARD.md). References: [research/references.md](research/references.md).
 
