@@ -5,7 +5,7 @@ printed output of the executed notebook, so the book always matches the last run
 
 Requirements:  pip install jinja2 pandas pymupdf      and Google Chrome installed.
 Run:           python build_book.py
-Output:        book/Beyond_Accuracy_Postpartum_Anxiety_Screening_Book.pdf
+Output:        book/Postpartum_Depression_Screening_Book.pdf
 """
 import json
 import re
@@ -21,13 +21,16 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 BOOK = Path(__file__).resolve().parent
 PROJECT = BOOK.parent
 RESULTS = PROJECT / "results"
-NOTEBOOK = PROJECT / "notebooks" / "postpartum_anxiety_xai_study.ipynb"
+NOTEBOOK = PROJECT / "notebooks" / "postpartum_depression_study.ipynb"
 RAW = PROJECT / "data" / "raw" / "postpartum_depression.csv"
-OUTPUT = BOOK / "Beyond_Accuracy_Postpartum_Anxiety_Screening_Book.pdf"
+OUTPUT = BOOK / "Postpartum_Depression_Screening_Book.pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-TARGET = "Feeling anxious"
+TARGET = "Probable depressive symptoms"
 HYBRID = "Hybrid Stack (proposed)"
+MIN_SYMPTOMS = 4          # label rule, fixed before modelling (see research/label_definition.md)
+SYMPTOMS = ["Feeling sad or Tearful", "Trouble sleeping at night", "Problems concentrating or making decision",
+            "Overeating or loss of appetite", "Feeling of guilt", "Problems of bonding with baby"]
 
 
 def table(name, **kwargs):
@@ -35,20 +38,24 @@ def table(name, **kwargs):
 
 
 def notebook_outputs():
-    """Printed text of every notebook cell, keyed by its task number."""
+    """Printed text of every code cell, as a list of (source, text) pairs."""
     cells = json.loads(NOTEBOOK.read_text())["cells"]
-    outputs = {}
+    outputs = []
     for cell in cells:
-        source = "".join(cell["source"])
-        match = re.match(r"# Task (\d+):", source)
-        if cell["cell_type"] != "code" or not match:
+        if cell["cell_type"] != "code":
             continue
-        text = ""
-        for out in cell.get("outputs", []):
-            if out.get("output_type") == "stream" and out.get("name") == "stdout":
-                text += "".join(out["text"])
-        outputs[int(match.group(1))] = text
+        text = "".join("".join(o["text"]) for o in cell.get("outputs", [])
+                       if o.get("output_type") == "stream" and o.get("name") == "stdout")
+        outputs.append(("".join(cell["source"]), text))
     return outputs
+
+
+def cell_text(outputs, snippet):
+    """Printed text of the first code cell whose source contains the snippet."""
+    for source, text in outputs:
+        if snippet in source:
+            return text
+    sys.exit(f"No notebook cell contains {snippet!r}. Run the notebook first.")
 
 
 def find(pattern, text, cast=float):
@@ -60,6 +67,7 @@ def find(pattern, text, cast=float):
 
 def load_context():
     out = notebook_outputs()
+    nb_meta = json.loads(NOTEBOOK.read_text())["metadata"]
 
     # ---- result tables -------------------------------------------------
     cv = table("cv_results.csv", index_col=0)
@@ -77,8 +85,9 @@ def load_context():
     fairness = table("fairness_by_age.csv", index_col=0)
     fairness.columns = ["people", "accuracy"]
     counterfactual = table("counterfactual_example.csv")
-    literature = table("literature_comparison.csv")
-    literature.columns = ["study", "accuracy"]
+    sensitivity = table("label_rule_sensitivity.csv", index_col=0)
+    sensitivity.columns = ["positive", "majority", "grouped", "grouped_balanced"]
+    baseline = table("majority_baseline.csv", index_col=0).iloc[0]
     importance = table("shap_vs_lime_importance.csv", index_col=0)
     importance.columns = ["shap", "lime"]
     importance = importance.sort_values("shap", ascending=False)
@@ -94,92 +103,95 @@ def load_context():
     # ---- raw data facts --------------------------------------------------
     raw = pd.read_csv(RAW)
     data = raw.drop(columns="Timestamp").fillna("No answer")
-    features = [c for c in data.columns if c != TARGET]
-    anxious = data[TARGET] == "Yes"
+    present = ~data[SYMPTOMS].isin(["No", "Not at all", "No answer"])
+    data[TARGET] = (present.sum(axis=1) >= MIN_SYMPTOMS).map({True: "Yes", False: "No"})
+    features = [c for c in data.columns if c not in SYMPTOMS + [TARGET]]
+    positive = data[TARGET] == "Yes"
+    assert abs(positive.mean() * 100 - float(summary["Label positive share (%)"])) < 0.01, "label rule differs from the notebook"
     stamps = pd.to_datetime(raw["Timestamp"], format="%m/%d/%Y %H:%M")
-    questions = []
-    for f in features:
-        counts = data[f].value_counts()
-        rate = anxious.groupby(data[f]).mean() * 100
-        questions.append({"name": f, "answers": [
-            {"text": a, "n": int(counts[a]), "share": counts[a] / len(data) * 100, "anxious": rate[a]}
-            for a in counts.index]})
-    pattern_labels = data.groupby(features)[TARGET].nunique()
-    pattern_sizes = data.groupby(features).size()
+
+    def question_rows(names):
+        rows = []
+        for f in names:
+            counts = data[f].value_counts()
+            rate = positive.groupby(data[f]).mean() * 100
+            rows.append({"name": f, "answers": [{"text": a, "n": int(counts[a]), "share": counts[a] / len(data) * 100,
+                                                 "rate": rate[a]} for a in counts.index]})
+        return rows
+
+    feature_rows, symptom_rows = question_rows(features), question_rows(SYMPTOMS)
+    all_items = [c for c in data.columns if c != TARGET]
+    pattern_sizes = data.groupby(all_items).size()
+    feature_pattern_labels = data.groupby(features)[TARGET].agg(["nunique", "size"])
     missing = raw.isna().sum()
+    symptom_counts = present.sum(axis=1).value_counts().sort_index()
 
     # ---- numbers printed by the notebook ----------------------------------
-    twin_text = out[54]
+    twin_text = cell_text(out, "Test people whose full answer pattern")
+    twin_acc_text = cell_text(out, "Hybrid Stack accuracy on test people")
+    split_text = cell_text(out, "Positive share")
+    xgb_text, lgbm_text = cell_text(out, "xgb_study.optimize"), cell_text(out, "lgbm_study.optimize")
+    shap_text = cell_text(out, "SHAP check")
+    friedman_text = cell_text(out, "friedmanchisquare")
+    cf_text = cell_text(out, "counterfactual_example.csv")
     facts = {
-        "rows": len(raw), "columns": raw.shape[1], "features": len(features),
-        "anxious": int(anxious.sum()), "not_anxious": int((~anxious).sum()),
-        "anxious_share": anxious.mean() * 100,
+        "rows": len(raw), "columns": raw.shape[1], "features": len(features), "feature_names": features,
+        "positive": int(positive.sum()), "negative": int((~positive).sum()),
+        "positive_share": positive.mean() * 100,
         "missing_cells": int(missing.sum()),
         "missing": {k: int(v) for k, v in missing[missing > 0].items()},
+        "symptom_counts": {int(k): int(v) for k, v in symptom_counts.items()},
         "unique_patterns": int(len(pattern_sizes)),
         "repeated_rows": int(len(raw) - len(pattern_sizes)),
-        "mixed_label_patterns": int((pattern_labels > 1).sum()),
+        "feature_patterns": int(len(feature_pattern_labels)),
         "largest_pattern": int(pattern_sizes.max()),
-        "patterns_seen_once": int((pattern_sizes == 1).sum()),
         "first_stamp": stamps.min().strftime("%d %B %Y, %H:%M"),
         "last_stamp": stamps.max().strftime("%d %B %Y, %H:%M"),
         "collection_hours": (stamps.max() - stamps.min()).total_seconds() / 3600,
-        "train_n": find(r"Train: \((\d+)", out[12], int),
-        "test_n": find(r"Test: \((\d+)", out[12], int),
-        "xgb_best_cv": find(r"Best CV accuracy: ([\d.]+)", out[16]) * 100,
-        "xgb_params": eval(find(r"Best settings\s+: (\{.*\})", out[16], str)),
-        "lgbm_best_cv": find(r"Best CV accuracy: ([\d.]+)", out[17]) * 100,
-        "lgbm_params": eval(find(r"Best settings\s+: (\{.*\})", out[17], str)),
-        "friedman_chi2": find(r"chi2 = ([\d.]+)", out[34]),
-        "friedman_p": find(r"p = ([\d.e+-]+)", out[34]),
+        "train_n": find(r"Train: \((\d+)", split_text, int),
+        "test_n": find(r"Test: \((\d+)", split_text, int),
+        "xgb_best_cv": find(r"Best CV accuracy: ([\d.]+)", xgb_text) * 100,
+        "xgb_params": eval(find(r"Best settings\s+: (\{.*\})", xgb_text, str)),
+        "lgbm_best_cv": find(r"Best CV accuracy: ([\d.]+)", lgbm_text) * 100,
+        "lgbm_params": eval(find(r"Best settings\s+: (\{.*\})", lgbm_text, str)),
+        "friedman_chi2": find(r"chi2 = ([\d.]+)", friedman_text),
+        "friedman_p": find(r"p = ([\d.e+-]+)", friedman_text),
         "ci": summary["Hybrid Stack 95% CI (%)"].replace("-", "–"),
-        "person_probability": find(r"Predicted anxious probability: ([\d.]+)", out[40]),
-        "person_label": find(r"True label: (\d)", out[40], int),
-        "shap_base": find(r"base ([\d.]+)", out[40]),
-        "shap_sum": find(r"contributions (-?[\d.]+)", out[40]),
-        "cf_person": find(r"Person (\d+):", out[52], int),
-        "cf_probability": find(r"anxious probability ([\d.]+)", out[52]),
+        "person_probability": find(r"Predicted probability of probable symptoms: ([\d.]+)", shap_text),
+        "shap_base": find(r"base ([\d.]+)", shap_text),
+        "shap_sum": find(r"contributions (-?[\d.]+)", shap_text),
+        "cf_person": find(r"Person (\d+):", cf_text, int),
+        "cf_probability": find(r"probable symptoms ([\d.]+)", cf_text),
         "twins": find(r"training set: (\d+) of", twin_text, int),
         "twin_share": find(r"\(([\d.]+)%\)", twin_text),
-        "twin_accuracy": find(r"with a twin\s*: ([\d.]+)%", twin_text),
-        "no_twin_accuracy": find(r"without a twin\s*: ([\d.]+)%", twin_text),
-        "no_twin_n": find(r"without a twin\s*: [\d.]+%\s+\(n = (\d+)\)", twin_text, int),
-        "python": json.loads(NOTEBOOK.read_text())["metadata"]["language_info"]["version"],
+        "twin_accuracy": find(r"with a twin\s*: ([\d.]+)%", twin_acc_text),
+        "no_twin_accuracy": find(r"without a twin\s*: ([\d.]+)%", twin_acc_text),
+        "no_twin_n": find(r"without a twin\s*: [\d.]+%\s+\(n = (\d+)\)", twin_acc_text, int),
+        "python": nb_meta["language_info"]["version"],
+        "baseline_cv": float(baseline["cv_accuracy_%"]), "baseline_test": float(baseline["test_accuracy_%"]),
+        "baseline_bal": float(baseline["test_balanced_accuracy_%"]),
     }
     facts["friedman_p"] = "p < 0.001" if facts["friedman_p"] < 0.001 else f"p = {facts['friedman_p']:.3f}"
-    facts["nonlinear_train_min"] = gap.loc[tree_and_net, "train_accuracy"].min()
     facts["max_gap"] = gap.loc[tree_and_net, "gap"].max()
-    facts["auc_low"] = test.loc[tree_and_net, "roc_auc"].min()
-    facts["auc_high"] = test["roc_auc"].max()
-    drop = (robust["standard"] - robust["grouped"]).loc[tree_and_net]
-    facts["drop_low"], facts["drop_high"] = drop.min(), drop.max()
-    balanced_gap = robust["grouped"] - robust["grouped_balanced"]
-    facts["bal_gap_low"], facts["bal_gap_high"] = balanced_gap.min(), balanced_gap.max()
-    facts["no_twin_right"] = round(facts["no_twin_accuracy"] / 100 * facts["no_twin_n"])
-    facts["test_not_anxious"] = int(confusion.loc[HYBRID, ["tn", "fp"]].sum())
-    facts["test_anxious"] = int(confusion.loc[HYBRID, ["fn", "tp"]].sum())
+    facts["train_min"] = gap.loc[tree_and_net, "train_accuracy"].min()
+    facts["train_max"] = gap.loc[tree_and_net, "train_accuracy"].max()
+    facts["auc_low"], facts["auc_high"] = test["roc_auc"].min(), test["roc_auc"].max()
     facts["hybrid_errors"] = int(confusion.loc[HYBRID, ["fn", "fp"]].sum())
-    facts["above_97"] = int((test["accuracy"] > 97).sum())
-    facts["grouped_low"] = robust.loc[tree_and_net, "grouped"].min()
-    facts["grouped_high"] = robust["grouped"].max()
+    facts["test_neg"] = int(confusion.loc[HYBRID, ["tn", "fp"]].sum())
+    facts["test_pos"] = int(confusion.loc[HYBRID, ["fn", "tp"]].sum())
+    facts["no_twin_right"] = round(facts["no_twin_accuracy"] / 100 * facts["no_twin_n"])
+    facts["above_baseline"] = int((test["accuracy"] > facts["baseline_test"]).sum())
+    facts["grouped_low"], facts["grouped_high"] = robust["grouped"].min(), robust["grouped"].max()
     facts["grouped_best"] = robust["grouped"].idxmax()
-    facts["cv_low"] = cv.loc[tree_and_net, "mean"].min()
-    facts["cv_high"] = cv["mean"].max()
-    facts["lit_low"] = literature[~literature["study"].str.startswith("This study")]["accuracy"].min()
-    facts["lit_high"] = literature[~literature["study"].str.startswith("This study")]["accuracy"].max()
+    facts["cv_low"], facts["cv_high"] = cv["mean"].min(), cv["mean"].max()
 
     requirements = [line.strip() for line in (PROJECT / "requirements.txt").read_text().splitlines()
                     if "==" in line]
-    tasks = []
-    for cell in json.loads(NOTEBOOK.read_text())["cells"]:
-        source = "".join(cell["source"])
-        if cell["cell_type"] == "markdown" and source.startswith("## Part"):
-            tasks.append({"part": source[3:].strip(), "steps": []})
-        match = re.match(r"# Task (\d+): (.*)", source)
-        if cell["cell_type"] == "code" and match:
-            tasks[-1]["steps"].append({"n": int(match.group(1)), "title": match.group(2).strip()})
-
-    facts["task_count"] = sum(len(part["steps"]) for part in tasks)
+    stages = []
+    for line in (PROJECT / "notebooks" / "postpartum_depression_study.py").read_text().splitlines():
+        if line.startswith("# %% "):
+            stages.append(line[5:].strip())
+    facts["task_count"] = len(stages)
 
     return {
         "n": facts, "H": HYBRID, "models": model_order,
@@ -190,13 +202,14 @@ def load_context():
         "conformal": conformal.to_dict("records"),
         "fairness": [{"age": a, **row} for a, row in fairness.to_dict("index").items()],
         "counterfactual": counterfactual.to_dict("records"),
-        "literature": literature.to_dict("records"),
+        "sensitivity": [{"k": k, **row} for k, row in sensitivity.to_dict("index").items()],
+        "feature_rows": feature_rows, "symptom_rows": symptom_rows, "stages": stages,
         "importance": [{"question": q, **row} for q, row in importance.to_dict("index").items()],
         "faith": [{"k": k, **row} for k, row in faith.to_dict("index").items()],
         "agreement": agreement.to_dict(), "xai": xai.to_dict("index"),
         "permutation": [{"question": q, **row} for q, row in permutation.to_dict("index").items()],
         "permutation_max": float(permutation.to_numpy().max()),
-        "questions": questions, "requirements": requirements, "tasks": tasks,
+        "requirements": requirements,
         "fig": lambda name: (RESULTS / name).as_uri(),
         "css": (BOOK / "style.css").read_text(),
     }
@@ -231,8 +244,8 @@ def main():
 
     with pymupdf.open(OUTPUT) as doc:
         doc.set_metadata({**doc.metadata, "author": "Abdur Rahman", "creator": "build_book.py",
-                          "subject": "Project book: explainable stacking ensemble for postpartum anxiety screening",
-                          "keywords": "postpartum anxiety, stacking ensemble, SHAP, LIME, conformal prediction, data leakage"})
+                          "subject": "Project book: explainable ensemble learning for postpartum depression symptom screening",
+                          "keywords": "postpartum depression, stacking ensemble, SHAP, LIME, conformal prediction, duplicate-aware validation"})
         doc.saveIncr()
         print(f"Wrote {OUTPUT.name}: {doc.page_count} pages, {OUTPUT.stat().st_size / 1e6:.1f} MB")
 
