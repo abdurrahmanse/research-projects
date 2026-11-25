@@ -1,0 +1,9 @@
+class,nucleus,granules,size,haemoglobin
+basophil,lobed,dark-blue,medium,no
+eosinophil,lobed,red-orange,medium,no
+erythroblast,round,none,small,yes
+immature granulocytes,round|indented,fine,large,no
+lymphocyte,round|indented,none,small|medium,no
+monocyte,indented,none,large,no
+neutrophil,lobed,fine,medium,no
+platelet,absent,any,tiny,no

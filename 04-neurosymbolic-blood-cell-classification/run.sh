@@ -3,17 +3,17 @@
 set -e
 cd "$(dirname "$0")"
 
-DATA=data/raw/bloodmnist_128.npz
-if [ ! -f "$DATA" ]; then
-    mkdir -p data/raw
-    curl -L --fail -o "$DATA.part" "https://zenodo.org/records/10519652/files/bloodmnist_128.npz?download=1"
-    mv "$DATA.part" "$DATA"
-fi
-
 [ -x .venv/bin/python ] || uv venv --python 3.11 .venv
 uv pip install -q --python .venv/bin/python -r requirements.txt
 
-mkdir -p results
+DATA=data/raw/bloodmnist_128.npz
+if [ ! -f "$DATA" ]; then
+    mkdir -p data/raw
+    URL=$(.venv/bin/python -c "from medmnist import INFO; print(INFO['bloodmnist']['url_128'])")
+    curl -L --fail -o "$DATA.part" "$URL"
+    mv "$DATA.part" "$DATA"
+fi
+
 .venv/bin/python -m ipykernel install --user --name blood-cell-nesy --display-name "Blood Cell NeSy (project 04)"
 NOTEBOOK=notebooks/neurosymbolic_blood_cells
 .venv/bin/python ../tools/make_notebook.py "$NOTEBOOK.py" "$NOTEBOOK.ipynb"
