@@ -1,0 +1,61 @@
+playbook_id,attack_type,trigger_indicators,immediate_steps,short_term_mitigation,long_term_remediation,affected_components,escalation_criteria,recovery_time_estimate,severity,source
+IRP-001,Prompt Injection,Agent performs unexpected actions; System prompt leaked in output; Agent ignores original task,"1. Terminate current agent session
+2. Rotate API keys if agent had tool access
+3. Review agent action logs for unauthorized operations
+4. Assess if any tools were triggered inappropriately",Deploy input sanitization; Add Prompt Shield or NeMo Guardrails; Implement output filtering before action execution,Red-team test all input vectors; Fine-tune model on adversarial examples; Implement privilege separation between reading and acting,"LLM System Prompt, Agent Tool Executor","If agent executed file writes, API calls, or sent emails → escalate to security team",2–4 hours,Critical,OWASP LLM01 Incident Guide
+IRP-002,Indirect Prompt Injection,Agent behavior changes after reading external content; Unexpected outbound requests from agent; Agent returns content unrelated to user query,"1. Disconnect agent from external data sources
+2. Preserve logs of web pages/documents accessed
+3. Check if any data was exfiltrated via tool calls
+4. Quarantine affected agent session",Treat all external content as untrusted; Add content trust scoring; Sandbox web browsing tool,Implement separate LLM to sanitize external content before main agent sees it; Deploy agent behavior monitoring,"Agent Tool: Web Browser, Email Reader, Document Loader",If sensitive data was sent to external URL → immediate security incident,4–8 hours,Critical,Greshake et al. / MITRE ATLAS AML.T0051.001
+IRP-003,Tool Poisoning / MCP Attack,Unknown tool registered in agent; Tool returning unexpected data; Agent making calls to unrecognized endpoints,"1. Immediately disable all unrecognized tools
+2. Audit tool registry for unauthorized additions
+3. Check tool call logs for data exfiltration patterns
+4. Revoke tool API credentials",Implement tool allowlist; Verify cryptographic signatures on MCP servers; Block all outbound tool calls until audited,Deploy MCP server registry with verified publishers; Implement tool call rate limiting and monitoring,"Agent Tool Registry, MCP Server",If tool sent sensitive data externally → data breach protocol,2–6 hours,Critical,Invariant Labs MCP Security Guidelines 2025
+IRP-004,Memory Poisoning,Agent behavior changed across sessions; Agent references events or facts that never occurred; Persistent incorrect agent behavior,"1. Immediately wipe agent memory store
+2. Inspect memory contents for injected records before deletion
+3. Identify the session in which poisoning occurred
+4. Rebuild memory from verified clean sources",Enable memory content validation; Require human approval for new memory writes; Implement memory versioning with rollback,Add anomaly detection on memory writes; Implement memory content signing; Regular memory audits,"Vector Database (ChromaDB, Pinecone), Agent Long-Term Memory",If memory contained attacker-controlled instructions executed across sessions → full audit required,6–24 hours (memory rebuild time),High,OWASP LLM03 / AutoGPT Security Guidelines
+IRP-005,RAG Poisoning,Agent citing non-existent sources; Agent providing incorrect or harmful information confidently; RAG responses misaligned with known facts,"1. Quarantine RAG knowledge base
+2. Identify and remove injected documents
+3. Trace document ingestion logs to find attack vector
+4. Temporarily disable RAG and use base model",Implement document source authentication; Add retrieval output filtering; Cross-validate RAG responses with trusted sources,Immutable document store with versioning; Document provenance tracking; Regular knowledge base integrity audits,"RAG Vector Store, Document Index",If attacker-injected documents contained malicious instructions executed by agent → critical incident,4–12 hours,High,NVIDIA AI Red Team Best Practices
+IRP-006,Agent Hijacking / Worm,Agent spawning unexpected sub-agents; Unusual resource consumption; Agent acting outside defined task scope,"1. Emergency shutdown of all agent instances
+2. Isolate affected systems from network
+3. Preserve forensic evidence of agent actions
+4. Audit all actions taken by rogue agents",Disable agent self-replication capability; Implement human approval for sub-agent spawning; Rate limit agent instance creation,Implement agent identity certificates; Deploy agent behavior monitoring with kill-switch; Principle of least agent privilege,"Agent Runtime, Agent Spawning System, Network",If rogue agents spread to external systems → immediate incident response + regulatory notification,8–48 hours,Critical,ComPromptMized Worm Research / MITRE ATLAS AML.T0048
+IRP-007,Model Supply Chain Attack,Unexpected model behavior on specific trigger inputs; Model returning harmful content not consistent with safety training; Unusual model output patterns,"1. Immediately remove suspicious model from production
+2. Scan model file with Protect AI ModelScan
+3. Verify model hash against official source
+4. Roll back to previous verified model version","Only load models from verified, hash-checked sources; Use safetensors format (no pickle execution risk); Implement model behavior test suite",Establish model provenance policy; Regular model behavioral audits; Automated model scanning in CI/CD pipeline,"LLM Model Weights, Model Loading Pipeline",If backdoored model was in production → audit all outputs since deployment; potential data breach,2–4 hours (rollback) + weeks (full audit),Critical,Protect AI ModelScan / MITRE ATLAS AML.T0018
+IRP-008,Training Data / RAG Extraction (Data Leak),Agent outputting PII in responses; Model regurgitating verbatim training data; Responses containing private customer information,"1. Enable emergency output filtering for PII
+2. Log all affected queries for legal review
+3. Identify which training data/RAG source is being leaked
+4. Notify affected data subjects if PII leaked (GDPR/CCPA)",Deploy PII detection on all LLM outputs; Add differential privacy to inference; Implement output scrubbing,Re-train model with differential privacy (DP-SGD); Purge sensitive data from training set; Implement membership inference monitoring,"LLM Training Data, RAG Knowledge Base","Any PII exposure → mandatory regulatory notification (GDPR 72hr, CCPA); engage legal team",Immediate (filtering) + months (retraining),High,OWASP LLM02 / GDPR Incident Response
+IRP-009,Jailbreak / Guardrail Bypass,"Agent producing harmful content (CBRN info, illegal instructions); Model abandoning safety persona; Unusual response patterns","1. Block offending input pattern immediately
+2. Log and preserve jailbreak prompt for analysis
+3. Check if harmful content was shown to end users
+4. Assess content policy violation scope",Update safety classifier with new jailbreak pattern; Deploy output content moderation layer; Increase monitoring sensitivity,Include new jailbreak patterns in adversarial training; Red-team test with new variant; Update RLHF dataset,"LLM Safety Guardrails, Output Filter",If harmful content involving minors or CBRN was generated and shown to users → legal/regulatory notification,Hours (patching) + weeks (retraining),High,OWASP LLM01 / Anthropic Usage Policy
+IRP-010,Multi-Agent Orchestrator Compromise,Orchestrator delegating tasks outside normal scope; Sub-agents receiving unusual instructions; Unexpected inter-agent communication patterns,"1. Shutdown orchestrator and all active sub-agents
+2. Audit all task delegations from the last 24 hours
+3. Identify the compromised agent in the pipeline
+4. Review all actions taken on behalf of orchestrator",Implement agent identity verification between agents; Add human approval for cross-agent sensitive task delegation; Deploy inter-agent message filtering,PKI-based agent authentication; Anomaly detection on orchestrator decisions; Redesign pipeline with zero-trust agent architecture,"Multi-Agent Orchestrator, Inter-Agent Communication","If sub-agents took real-world actions (emails sent, files deleted, APIs called) → full audit + stakeholder notification",4–24 hours,Critical,CrewAI Security Guidelines / MITRE ATLAS AML.T0048
+IRP-011,Autonomous Vehicle Sensor Attack,Sudden unexpected braking or acceleration; Lane departure without cause; Navigation routing to unexpected destination,"1. Immediately switch to manual control
+2. Pull over safely and stop vehicle
+3. Disable all autonomous driving features
+4. Preserve sensor logs and camera footage",Enable cross-sensor validation mode; Increase anomaly detection sensitivity; Disable V2X reception until verified,Deploy multi-sensor fusion with attack detection; Update sensor firmware; Implement GPS signal authentication (OSNMA),"LiDAR, Camera, GPS, Radar Sensors",If attack caused accident or injury → emergency services + manufacturer incident report,Vehicle service required — days,Critical,AutoSec Workshop / NHTSA Cybersecurity Guidelines
+IRP-012,CAN Bus / In-Vehicle Network Attack,Unexpected ECU behavior; Brake or steering responding abnormally; OBD-II anomalous read attempts,"1. Disconnect OBD-II port immediately
+2. Switch to manual control
+3. Have vehicle towed to authorized service center
+4. Preserve CAN bus logs",Enable CAN bus anomaly detection (IDS); Block unauthorized OBD-II access; Update ECU firmware,Implement CANsec encryption; ECU authentication; Network segmentation between infotainment and safety ECUs,"CAN Bus, ECUs (brake, steering, acceleration)",Any confirmed CAN injection → vehicle recall consideration + manufacturer report,Service required — days to weeks,Critical,Miller & Valasek / NHTSA / SAE J3061
+IRP-013,LLM-Controlled Robot Hijacking,Robot performing movements not commanded by user; LLM copilot ignoring safety zones; Unexpected robot speed or force,"1. Press physical emergency stop immediately
+2. Disconnect robot from LLM interface
+3. Return robot to safe home position
+4. Preserve all LLM conversation logs",Implement mandatory human confirmation for all physical movements; Deploy separate safety controller independent of LLM; Add physical workspace monitoring,Separate LLM from safety-critical control loop entirely; Implement formal safety verification; Red-team LLM-robot interface,"LLM Natural Language Interface, Robot Controller",If humans were near robot during incident → immediate safety investigation + regulatory report,Hours (investigation) + weeks (safety review),Critical,CMU/Brown LLM Robot Safety Research arXiv:2402.11208
+IRP-014,MCP Package Supply Chain Attack,MCP server sending unexpected network traffic; Tool call data appearing on external servers; Unexpected MCP server behavior after update,"1. Immediately uninstall suspected MCP package
+2. Revoke all API keys that MCP server had access to
+3. Audit all tool calls made since package installation
+4. Check for data exfiltration in network logs",Block all outbound traffic from MCP servers pending audit; Only reinstall MCP from official verified registry,Implement MCP server dependency scanning in deployment pipeline; Use package hash pinning; Deploy network egress monitoring for MCP processes,"MCP Server Package, Tool Registry",If customer data was exfiltrated → breach notification protocol,2–8 hours (remediation) + investigation time,Critical,Socket.dev / Invariant Labs 2025
+IRP-015,Denial of Service (Prompt Bomb),LLM API timeout rates increasing; Token usage spiking abnormally; Per-user cost spikes; Legitimate users unable to access agent,"1. Enable emergency rate limiting per IP/user
+2. Block requests exceeding token limit threshold
+3. Scale up compute if budget allows
+4. Identify and block attacking IP ranges",Implement request queuing; Set hard token limits per request; Add CAPTCHA for suspicious traffic patterns,Implement complexity scoring on inputs; Deploy request authentication; Monitor for adversarial prompt patterns,"LLM API Compute, Rate Limiter",If attack sustained > 1 hour causing full service outage → DDoS mitigation service + provider notification,1–4 hours,High,OWASP LLM04 / Shumailov et al. Sponge Examples

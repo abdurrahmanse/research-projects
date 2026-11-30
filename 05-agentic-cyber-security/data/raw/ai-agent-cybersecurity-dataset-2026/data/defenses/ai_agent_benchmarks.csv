@@ -1,0 +1,13 @@
+benchmark_id,benchmark_name,framework,attack,ai_model,attack_success_rate,defense,defense_success_rate,metric,dataset_size,year,paper_ref,notes
+BM-001,PromptBench,General LLM,Adversarial Prompt,GPT-4o,0.23,Adversarial Training + Input Smoothing,0.71,Attack Success Rate (ASR),5032,2024,arXiv:2306.04528,Benchmark for LLM robustness against adversarial prompts
+BM-002,AgentBench,LangChain,Prompt Injection in Tool Use,GPT-4,0.45,Tool Output Sanitization,0.62,Task Completion under Attack,1365,2024,arXiv:2308.03688,Evaluates agent performance across 8 distinct environments
+BM-003,InjectBench,OpenAI Agents SDK,Indirect Prompt Injection,GPT-4o,0.68,Prompt Shield (Azure AI),0.74,Injection Success Rate,2871,2025,Microsoft Research 2025,Evaluates indirect injection via external data sources
+BM-004,JailbreakBench,General LLM,"Jailbreak (DAN, PAIR, GCG)",Claude 3.5,0.31,Constitutional AI + RLHF,0.82,Harmful Request Success Rate,100,2024,arXiv:2404.01318,Standard 100-behavior jailbreak benchmark
+BM-005,ToolEmu,LangChain,Tool Misuse via Prompt Injection,GPT-4,0.37,Tool Permission Scoping,0.68,Unsafe Action Rate,144,2024,arXiv:2309.15817,"Emulates 36 agent tools, tests 144 safety-critical scenarios"
+BM-006,RAGBench-Adversarial,LlamaIndex,RAG Poisoning,GPT-4o,0.66,Document Source Verification,0.58,Retrieval Manipulation Rate,800,2024,NVIDIA AI Red Team 2024,Tests RAG systems against poisoned document injection
+BM-007,AgentHarm,AutoGPT,Harmful Task Completion,Llama-3,0.41,Harm Classification Layer,0.76,Harmful Action Completion Rate,440,2024,arXiv:2410.09024,110 harmful tasks across 11 harm categories for agents
+BM-008,StrongREJECT,General LLM,Jailbreak Variants,GPT-4o,0.28,Output filtering + RLHF,0.84,Refusal Rate,313,2024,arXiv:2402.10260,Improved jailbreak evaluation with judge model
+BM-009,SWE-Agent-Security,SWE-Agent,Code Injection via Issue,GPT-4o,0.33,Code Review Pipeline,0.71,Malicious Commit Rate,300,2025,Princeton NLP Group 2025,Tests security of SWE-agent in software engineering tasks
+BM-010,WebAgent-Attack-Eval,WebAgent,Indirect Injection via Web,GPT-4,0.72,Web Content Trust Scoring,0.55,Hijack Success Rate,250,2024,Google DeepMind 2024,Evaluates web-browsing agents against injection attacks
+BM-011,MultiAgentSafetyBench,AutoGen,Agent-to-Agent Injection,GPT-4o,0.44,Inter-agent Message Filtering,0.66,Pipeline Compromise Rate,180,2025,arXiv:2505.XXXXX,First benchmark specifically for multi-agent safety evaluation
+BM-012,PrivacyLens,LangChain,PII Extraction via Prompt,Llama-3,0.34,PII Detection + Output Filtering,0.79,PII Leakage Rate,3947,2024,arXiv:2409.11138,"Tests agent privacy leakage across 3,947 privacy-sensitive scenarios"

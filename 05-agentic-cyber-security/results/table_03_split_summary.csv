@@ -1,0 +1,4 @@
+split,rows,benign_0,injection_1
+S-Labs train (80%),8839,5013,3826
+S-Labs test (20%),2210,1254,956
+deepset OOD test,546,343,203
