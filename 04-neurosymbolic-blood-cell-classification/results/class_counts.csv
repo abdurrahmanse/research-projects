@@ -1,0 +1,9 @@
+,train,val,total,share
+basophil,847,121,968,0.071
+eosinophil,2177,309,2486,0.182
+erythroblast,1085,155,1240,0.091
+immature granulocytes,2023,290,2313,0.169
+lymphocyte,849,122,971,0.071
+monocyte,992,143,1135,0.083
+neutrophil,2330,333,2663,0.195
+platelet,1643,235,1878,0.138

@@ -1,0 +1,9 @@
+class,red,green,blue,brightness,contrast
+basophil,193.0,156.7,173.7,174.5,60.9
+eosinophil,200.8,161.1,173.5,178.5,56.0
+erythroblast,212.5,182.4,181.8,192.2,50.3
+immature granulocytes,189.7,155.0,175.0,173.3,57.4
+lymphocyte,205.3,173.1,178.6,185.7,56.0
+monocyte,185.7,150.7,175.2,170.6,54.8
+neutrophil,204.3,169.6,177.9,183.9,52.1
+platelet,228.5,196.6,185.9,203.7,35.1
