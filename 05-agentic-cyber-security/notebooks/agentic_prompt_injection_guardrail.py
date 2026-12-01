@@ -90,7 +90,7 @@ def score_binary(split_name, model_name, y_true, y_pred, y_prob, ms_per_100):
         "brier": brier_score_loss(y_true, y_prob), "ece": expected_calibration_error(y_true, y_prob), "ms_per_100": ms_per_100,
     }
 
-# %% setup | evaluation and chunking helpers
+# %% setup | chunking helper
 def chunk_max_proba(fitted_pipe, df_in, win=25, stride=12):
     probs = fitted_pipe.predict_proba(df_in)[:, 1]
     out = probs.copy()
@@ -103,6 +103,7 @@ def chunk_max_proba(fitted_pipe, df_in, win=25, stride=12):
             out[i] = max(probs[i], float(fitted_pipe.predict_proba(pd.DataFrame({"text": chunks}))[:, 1].max()))
     return out
 
+# %% setup | evaluation helper
 def evaluate_models(pipe_dict, X_tr, y_tr, X_te, y_te, X_ext, y_ext):
     rows, out_id, out_ood, fitted_best = [], {}, {}, {}
     for name, pipe in pipe_dict.items():
