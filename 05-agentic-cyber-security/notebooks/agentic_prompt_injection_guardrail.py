@@ -256,7 +256,7 @@ stack_est = StackingClassifier(
         ("hgb", clone(pipes["LSA+Stats + HistGradBoost"])),
     ],
     final_estimator=LogisticRegression(max_iter=1000, random_state=SEED),
-    cv=3, n_jobs=-1,
+    cv=3,
 )
 pipes["Hybrid Stack (proposed)"] = stack_est
 print("Total models compared:", len(pipes))
