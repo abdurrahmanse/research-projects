@@ -1,0 +1,5 @@
+comparison,note,mean_diff,ci_low,ci_high,t_stat,p_raw,p_holm
+Hybrid Stack (proposed) - Majority baseline,H1 vs baseline,0.4776,0.4754,0.4799,451.1997,0.0,0.0
+Hybrid Stack (proposed) - Word TF-IDF + LogisticReg,vs simple linear,0.0141,0.0104,0.0178,8.1964,0.0,0.0
+Hybrid Stack (proposed) - LSA+Stats + HistGradBoost,vs best tree,0.0147,0.0105,0.019,7.4179,0.0,0.0
+Hybrid Stack (proposed) - Word+Char+Stats + LinearSVC,vs top single,0.0053,0.0023,0.0083,3.7556,0.0021,0.0021
