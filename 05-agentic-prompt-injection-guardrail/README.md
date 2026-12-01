@@ -54,7 +54,7 @@ All trainable families receive an equal 3-configuration `GridSearchCV` budget on
 ## Reproduce
 
 ```bash
-cd 05-agentic-cyber-security
+cd 05-agentic-prompt-injection-guardrail
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt

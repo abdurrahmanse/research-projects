@@ -1,0 +1,335 @@
+# %% [markdown]
+# ## Step 1: Setup & Settings
+
+# %%
+from pathlib import Path
+import hashlib
+import random
+import time
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from PIL import Image
+from sklearn.metrics import (ConfusionMatrixDisplay, PrecisionRecallDisplay, average_precision_score,
+                             balanced_accuracy_score, confusion_matrix, f1_score, roc_auc_score)
+from sklearn.model_selection import StratifiedGroupKFold
+import timm
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, Dataset
+from torchvision import transforms
+
+# %%
+SEED = 42
+IMG_SIZE = 224
+BATCH_SIZE = 64
+EPOCHS = 5
+LR = 3e-4
+CLASSES = ["NORMAL", "PNEUMONIA"]
+DATA_DIR = Path("../data/secondary/Pediatric Chest X-ray Pneumonia")
+RESULTS = Path("../results")
+RESULTS.mkdir(exist_ok=True)
+DEVICE = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
+print("Device:", DEVICE)
+
+# %%
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 150, "axes.spines.top": False, "axes.spines.right": False})
+
+# %% [markdown]
+# ## Step 2: Load & Inspect Secondary Data
+
+# %%
+def patient_group(path):
+    stem = path.stem
+    return stem.split("_")[0] if stem.startswith("person") else stem.rsplit("-", 1)[0]
+
+rows = []
+for split in ["train", "test"]:
+    for label, cls in enumerate(CLASSES):
+        for p in sorted((DATA_DIR / split / cls).glob("*")):
+            if p.suffix.lower() in (".jpeg", ".jpg", ".png"):
+                rows.append({"path": str(p), "split": split, "label": label, "cls": cls,
+                             "group": patient_group(p), "md5": hashlib.md5(p.read_bytes()).hexdigest()})
+df_all = pd.DataFrame(rows)
+print(df_all.groupby(["split", "cls"]).size())
+
+# %% [markdown]
+# ## Step 3: Deduplication & Patient-Grouped Split
+
+# %%
+test_df = df_all[df_all["split"] == "test"].reset_index(drop=True)
+train_raw = df_all[df_all["split"] == "train"].copy()
+train_clean = train_raw[~train_raw["md5"].isin(set(test_df["md5"]))].drop_duplicates("md5").reset_index(drop=True)
+print("Train before:", len(train_raw), "| after dedup:", len(train_clean))
+
+# %%
+sgkf = StratifiedGroupKFold(n_splits=6, shuffle=True, random_state=SEED)
+tr_idx, va_idx = next(sgkf.split(train_clean, train_clean["label"], train_clean["group"]))
+train_df = train_clean.iloc[tr_idx].reset_index(drop=True)
+val_df = train_clean.iloc[va_idx].reset_index(drop=True)
+split_df = pd.DataFrame([
+    {"split": "train", "images": len(train_df), "normal": int((train_df["label"] == 0).sum()), "pneumonia": int((train_df["label"] == 1).sum())},
+    {"split": "val", "images": len(val_df), "normal": int((val_df["label"] == 0).sum()), "pneumonia": int((val_df["label"] == 1).sum())},
+    {"split": "test", "images": len(test_df), "normal": int((test_df["label"] == 0).sum()), "pneumonia": int((test_df["label"] == 1).sum())},
+])
+split_df.to_csv(RESULTS / "table_01_split_summary.csv", index=False)
+split_df
+
+# %% [markdown]
+# ## Step 4: Simple EDA Visualizations (Train Only)
+
+# %%
+train_df["cls"].value_counts().reindex(CLASSES).plot.bar(color=["#64748b", "#2563eb"], figsize=(5, 3.5))
+plt.title("Train class counts")
+plt.ylabel("Images")
+plt.xticks(rotation=0)
+plt.savefig(RESULTS / "fig_01_class_counts.png", bbox_inches="tight")
+plt.show()
+
+# %%
+fig, ax = plt.subplots(2, 3, figsize=(9, 5.5))
+for r, cls in enumerate(CLASSES):
+    sub = train_df[train_df["cls"] == cls].head(3)
+    for c, (_, row) in enumerate(sub.iterrows()):
+        ax[r, c].imshow(Image.open(row["path"]).convert("L"), cmap="gray")
+        ax[r, c].set_title(cls)
+        ax[r, c].axis("off")
+plt.tight_layout()
+plt.savefig(RESULTS / "fig_02_sample_images.png", bbox_inches="tight")
+plt.show()
+
+# %%
+bright = train_df.sample(min(400, len(train_df)), random_state=SEED)
+bright["mean_px"] = [np.array(Image.open(p).convert("L")).mean() for p in bright["path"]]
+for cls, col in zip(CLASSES, ["#64748b", "#2563eb"]):
+    bright.loc[bright["cls"] == cls, "mean_px"].plot.hist(bins=20, alpha=0.55, label=cls, color=col)
+plt.title("Sample image brightness (train)")
+plt.xlabel("Mean pixel intensity (0-255)")
+plt.legend()
+plt.savefig(RESULTS / "fig_03_image_brightness.png", bbox_inches="tight")
+plt.show()
+
+# %% [markdown]
+# ## Step 5: Preprocessing & DataLoaders
+
+# %%
+MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
+train_tf = transforms.Compose([
+    transforms.RandomHorizontalFlip(), transforms.RandomRotation(7),
+    transforms.ToTensor(), transforms.Normalize(MEAN, STD),
+])
+eval_tf = transforms.Compose([transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+
+class XRayDataset(Dataset):
+    def __init__(self, frame, tf):
+        self.imgs = [Image.open(p).convert("RGB").resize((IMG_SIZE, IMG_SIZE)) for p in frame["path"]]
+        self.labels, self.tf = frame["label"].tolist(), tf
+    def __len__(self):
+        return len(self.imgs)
+    def __getitem__(self, idx):
+        return self.tf(self.imgs[idx]), self.labels[idx]
+
+# %%
+train_loader = DataLoader(XRayDataset(train_df, train_tf), batch_size=BATCH_SIZE, shuffle=True)
+val_loader = DataLoader(XRayDataset(val_df, eval_tf), batch_size=BATCH_SIZE, shuffle=False)
+test_loader = DataLoader(XRayDataset(test_df, eval_tf), batch_size=BATCH_SIZE, shuffle=False)
+counts = train_df["label"].value_counts().sort_index().values
+class_weights = torch.tensor(counts.sum() / (2.0 * counts), dtype=torch.float32, device=DEVICE)
+print("Class weights:", class_weights.cpu().numpy().round(3))
+
+# %% [markdown]
+# ## Step 6: Define Models (Baseline + CNNs + Transformers)
+
+# %%
+class SimpleCNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d(1),
+        )
+        self.head = nn.Linear(64, 2)
+    def forward(self, x):
+        return self.head(self.features(x).flatten(1))
+
+# %%
+MODEL_SPECS = {
+    "SimpleCNN": "scratch",
+    "ResNet-18": "resnet18.a1_in1k",
+    "DenseNet-121": "densenet121.ra_in1k",
+    "ConvNeXt-Tiny": "convnext_tiny.fb_in22k_ft_in1k",
+    "ViT-Small": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+    "Swin-Tiny": "swin_tiny_patch4_window7_224.ms_in1k",
+}
+
+def build_model(name):
+    if MODEL_SPECS[name] == "scratch":
+        return SimpleCNN().to(DEVICE)
+    net = timm.create_model(MODEL_SPECS[name], pretrained=True, num_classes=2)
+    params = list(net.parameters())
+    for p in params[:-20]:
+        p.requires_grad = False
+    return net.to(DEVICE)
+
+# %% [markdown]
+# ## Step 7: Train & Validate (5 Epochs)
+
+# %%
+def predict_loader(net, loader):
+    net.eval()
+    probs, ys = [], []
+    with torch.no_grad():
+        for x, y in loader:
+            p = torch.softmax(net(x.to(DEVICE)), dim=1)[:, 1].cpu().numpy()
+            probs.append(p)
+            ys.append(y.numpy())
+    return np.concatenate(ys), np.concatenate(probs)
+
+# %%
+def train_one(name):
+    net = build_model(name)
+    opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=LR, weight_decay=1e-2)
+    loss_fn = nn.CrossEntropyLoss(weight=class_weights)
+    best_bal, best_state, hist = -1.0, None, []
+    for ep in range(1, EPOCHS + 1):
+        net.train()
+        for x, y in train_loader:
+            opt.zero_grad()
+            loss_fn(net(x.to(DEVICE)), y.to(DEVICE)).backward()
+            opt.step()
+        yv, pv = predict_loader(net, val_loader)
+        bal = balanced_accuracy_score(yv, (pv >= 0.5).astype(int))
+        hist.append({"model": name, "epoch": ep, "val_bal_acc": bal})
+        if bal > best_bal:
+            best_bal = bal
+            best_state = {k: v.cpu().clone() for k, v in net.state_dict().items()}
+    print(f"{name}: best val bal_acc = {best_bal:.4f}")
+    return best_state, hist
+
+# %%
+best_states, all_hist = {}, []
+for mname in MODEL_SPECS:
+    st, h = train_one(mname)
+    best_states[mname] = st
+    all_hist.extend(h)
+hist_df = pd.DataFrame(all_hist)
+hist_df.to_csv(RESULTS / "table_02_training_history.csv", index=False)
+
+# %%
+hist_df.pivot(index="epoch", columns="model", values="val_bal_acc").plot(marker="o", figsize=(8, 4))
+plt.title("Validation balanced accuracy per epoch")
+plt.ylabel("Balanced accuracy")
+plt.savefig(RESULTS / "fig_04_val_curves.png", bbox_inches="tight")
+plt.show()
+
+# %% [markdown]
+# ## Step 8: Final Test Evaluation & Model Comparison
+
+# %%
+def eval_metrics(name, yt, pt, ms):
+    yp = (pt >= 0.5).astype(int)
+    tn, fp, fn, tp = confusion_matrix(yt, yp).ravel()
+    return {
+        "model": name, "balanced_accuracy": balanced_accuracy_score(yt, yp),
+        "macro_f1": f1_score(yt, yp, average="macro"), "sensitivity": tp / (tp + fn),
+        "specificity": tn / (tn + fp), "roc_auc": roc_auc_score(yt, pt),
+        "pr_auc": average_precision_score(yt, pt), "ms_per_img": ms,
+    }
+
+# %%
+test_rows, test_probs = [], {}
+yt_base = test_df["label"].values
+test_rows.append(eval_metrics("Majority baseline", yt_base, np.ones(len(yt_base)), 0.0))
+for mname in MODEL_SPECS:
+    net = build_model(mname)
+    net.load_state_dict(best_states[mname])
+    t0 = time.perf_counter()
+    yt, pt = predict_loader(net, test_loader)
+    ms = (time.perf_counter() - t0) * 1000 / len(yt)
+    test_rows.append(eval_metrics(mname, yt, pt, ms))
+    test_probs[mname] = pt
+test_table = pd.DataFrame(test_rows).sort_values("balanced_accuracy", ascending=False)
+test_table.round(4).to_csv(RESULTS / "table_03_test_comparison.csv", index=False)
+test_table.round(4)
+
+# %%
+test_table.set_index("model")["balanced_accuracy"].iloc[::-1].plot.barh(color="#2563eb", figsize=(7.5, 4))
+plt.title("Test balanced accuracy comparison")
+plt.xlabel("Balanced accuracy")
+plt.xlim(0.4, 1.0)
+plt.savefig(RESULTS / "fig_05_model_comparison.png", bbox_inches="tight")
+plt.show()
+
+# %%
+best_model = test_table.iloc[0]["model"]
+best_prob = test_probs[best_model]
+ConfusionMatrixDisplay.from_predictions(yt_base, (best_prob >= 0.5).astype(int), display_labels=CLASSES, colorbar=False)
+plt.title(f"Confusion matrix ({best_model})")
+plt.savefig(RESULTS / "fig_06_best_cm.png", bbox_inches="tight")
+plt.show()
+
+# %%
+PrecisionRecallDisplay.from_predictions(yt_base, best_prob, name=best_model)
+plt.title(f"Precision-Recall curve ({best_model})")
+plt.savefig(RESULTS / "fig_07_best_pr_curve.png", bbox_inches="tight")
+plt.show()
+
+# %% [markdown]
+# ## Step 9: Explainable AI (Grad-CAM & Transformer Saliency)
+
+# %%
+cnn_candidates = ["ResNet-18", "DenseNet-121", "ConvNeXt-Tiny"]
+vit_candidates = ["ViT-Small", "Swin-Tiny"]
+best_cnn = test_table[test_table["model"].isin(cnn_candidates)].iloc[0]["model"]
+best_vit = test_table[test_table["model"].isin(vit_candidates)].iloc[0]["model"]
+print("Best CNN for Grad-CAM:", best_cnn, "| Best Transformer for Saliency:", best_vit)
+
+# %%
+def grad_cam(net, layer, x_1):
+    acts, grads = [], []
+    h1 = layer.register_forward_hook(lambda _, __, o: acts.append(o))
+    h2 = layer.register_full_backward_hook(lambda _, __, g: grads.append(g[0]))
+    out = net(x_1)
+    net.zero_grad()
+    out[0, 1].backward()
+    h1.remove(); h2.remove()
+    w = grads[0].mean(dim=(2, 3), keepdim=True)
+    cam = torch.relu((w * acts[0]).sum(dim=1)).squeeze().detach().cpu().numpy()
+    return (cam - cam.min()) / (cam.max() - cam.min() + 1e-8)
+
+def vit_saliency(net, x_1):
+    x_in = x_1.clone().detach().requires_grad_(True)
+    out = net(x_in)
+    net.zero_grad()
+    out[0, 1].backward()
+    sal = x_in.grad.abs().max(dim=1)[0].squeeze().detach().cpu().numpy()
+    return (sal - sal.min()) / (sal.max() - sal.min() + 1e-8)
+
+# %%
+cnn_net = build_model(best_cnn); cnn_net.load_state_dict(best_states[best_cnn]); cnn_net.eval()
+vit_net = build_model(best_vit); vit_net.load_state_dict(best_states[best_vit]); vit_net.eval()
+for p in cnn_net.parameters(): p.requires_grad = True
+target_layer = {"ResNet-18": cnn_net.layer4, "DenseNet-121": cnn_net.features, "ConvNeXt-Tiny": cnn_net.stages[-1]}[best_cnn]
+pick = [test_df[test_df["label"] == 0].index[0], test_df[test_df["label"] == 1].index[0], test_df[test_df["label"] == 1].index[5]]
+err_idx = np.where((yt_base != (test_probs[best_cnn] >= 0.5).astype(int)))[0]
+if len(err_idx) > 0: pick.append(int(err_idx[0]))
+
+# %%
+fig, ax = plt.subplots(len(pick), 3, figsize=(9.5, 3 * len(pick)))
+for r, idx in enumerate(pick):
+    img = Image.open(test_df.loc[idx, "path"]).convert("RGB").resize((IMG_SIZE, IMG_SIZE))
+    x_1 = eval_tf(img).unsqueeze(0).to(DEVICE)
+    cam = np.array(Image.fromarray(grad_cam(cnn_net, target_layer, x_1)).resize((IMG_SIZE, IMG_SIZE)))
+    sal = vit_saliency(vit_net, x_1)
+    p_cnn = test_probs[best_cnn][idx]
+    ax[r, 0].imshow(img); ax[r, 0].set_title(f"True: {test_df.loc[idx, 'cls']} (p={p_cnn:.2f})"); ax[r, 0].axis("off")
+    ax[r, 1].imshow(img); ax[r, 1].imshow(cam, cmap="jet", alpha=0.45); ax[r, 1].set_title(f"{best_cnn} Grad-CAM"); ax[r, 1].axis("off")
+    ax[r, 2].imshow(img); ax[r, 2].imshow(sal, cmap="hot", alpha=0.45); ax[r, 2].set_title(f"{best_vit} Saliency"); ax[r, 2].axis("off")
+plt.tight_layout()
+plt.savefig(RESULTS / "fig_08_xai_explanations.png", bbox_inches="tight")
+plt.show()
