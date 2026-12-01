@@ -1,0 +1,22 @@
+model,params,inner_cv_bal_acc,inner_cv_std,selected
+Word TF-IDF + ComplementNB,{'model__alpha': 0.25},0.9598401213273957,0.0030205642949477658,True
+Word TF-IDF + ComplementNB,{'model__alpha': 1.0},0.9583779837991762,0.0030356986892788058,False
+Word TF-IDF + ComplementNB,{'model__alpha': 2.0},0.957432203215767,0.002921684484960297,False
+Word TF-IDF + LogisticReg,{'model__C': 0.25},0.94189927097881,0.0025518970776940196,False
+Word TF-IDF + LogisticReg,{'model__C': 1.0},0.9559205786935909,0.0025104296386234543,False
+Word TF-IDF + LogisticReg,{'model__C': 4.0},0.9632525977220869,0.0031795336300100676,True
+Word+Char + LogisticReg,{'model__C': 0.25},0.9546268816078687,0.0011289227632360096,False
+Word+Char + LogisticReg,{'model__C': 1.0},0.9649022342629732,0.0014199374179171443,False
+Word+Char + LogisticReg,{'model__C': 4.0},0.9680247737961277,0.0015840534083297862,True
+Word+Char+Stats + LogisticReg,{'model__C': 0.25},0.9457354080252325,0.004630277109886172,False
+Word+Char+Stats + LogisticReg,{'model__C': 1.0},0.9613672280324487,0.0017761340395743134,False
+Word+Char+Stats + LogisticReg,{'model__C': 4.0},0.9678769272492745,0.0024918877696443725,True
+Word+Char+Stats + LinearSVC,{'model__estimator__C': 0.25},0.9705626004021951,0.0019805063512595977,False
+Word+Char+Stats + LinearSVC,{'model__estimator__C': 1.0},0.9721446491604542,0.0018700210182894892,True
+Word+Char+Stats + LinearSVC,{'model__estimator__C': 4.0},0.9716837383078586,0.002573446382622867,False
+LSA+Stats + RandomForest,{'model__max_depth': 12},0.9495863962098856,0.008959531950792797,False
+LSA+Stats + RandomForest,{'model__max_depth': 24},0.952355952992271,0.007196160752799411,True
+LSA+Stats + RandomForest,{'model__max_depth': None},0.9520875698516065,0.008011180827277385,False
+LSA+Stats + HistGradBoost,{'model__max_iter': 100},0.9588152221900577,0.006328227391702894,False
+LSA+Stats + HistGradBoost,{'model__max_iter': 200},0.9619096557550224,0.005106372325158726,False
+LSA+Stats + HistGradBoost,{'model__max_iter': 300},0.9637843594825053,0.005357856301628194,True
