@@ -1,0 +1,3 @@
+split,auto_coverage,escalated_pct,auto_bal_acc,overall_bal_acc
+S-Labs test,0.9878,1.2217,0.9828,0.9796
+deepset OOD,0.8022,19.7802,0.8232,0.7729
