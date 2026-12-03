@@ -30,7 +30,9 @@ The goal is not to produce impressive-looking scores. The goal is to make each r
 | 01 | [Explainable and Leakage-Aware Ensemble Learning for Postpartum Anxiety Screening](01-postpartum-anxiety-xai-hybrid/) | Which of seven models predicts a self-reported anxiety item best, and do SHAP and LIME explain the hybrid in the same way? | **98.67%** test accuracy (95% CI **97.3–99.7%**); **84.7%** on unseen answer patterns |
 | 02 | [County-level severity mix of VA disability compensation](02-va-disability-county-severity/) | How much does the share of recipients rated 70%+ vary across US counties, and can it be predicted in an unseen state? | **R² 0.41** with random folds; **0.34** with state-grouped folds |
 | 03 | [Monthly crime-report forecasting for LAPD areas](03-lapd-area-crime-forecasting/) | Can past reports forecast next-month area counts without temporal leakage, and what happens at the 2024 reporting-system transition? | Transparent 3-month mean wins; **94.74% WAPE-based forecast score**, **R² 0.891**; 2024 shift more than doubles MAE |
+| 04 | [Neuro-symbolic blood-cell classification](04-neurosymbolic-blood-cell-classification/) | Can a neuro-symbolic head classify blood-cell images as well as an ordinary neural head while exposing its reasons? | **Setup complete**: code and data smoke checks pass; real-data model results pending |
 | 05 | [Prompt-injection guardrail & cross-source generalization for agentic cybersecurity](05-agentic-prompt-injection-guardrail/) | Can tuned ML & Hybrid Stack classifiers detect prompt injections in `S-Labs` and generalize to unseen templates and `deepset` prompts? | `Hybrid Stack` wins CV (**97.76%**) and `S-Labs` test (**97.96%**, ECE **0.0056**), dropping to **77.29%** on `deepset` OOD; `LinearSVC` reaches **79.79%** OOD |
+| 06 | [Childhood pneumonia XAI](06-childhood-pneumonia-xai/) | Which deep-learning architecture detects pediatric pneumonia with leakage-aware patient grouping, and do XAI maps highlight plausible lung regions? | **Stage 1 prepared**: deduplicated patient-grouped split is complete; model training and final test results pending |
 
 Each project contains its own abstract, research plan, data card, notebooks, results, limitations, and reproduction instructions.
 
@@ -65,6 +67,9 @@ research-projects/
 ├── 01-postpartum-anxiety-xai-hybrid/
 ├── 02-va-disability-county-severity/
 ├── 03-lapd-area-crime-forecasting/
+├── 04-neurosymbolic-blood-cell-classification/
+├── 05-agentic-prompt-injection-guardrail/
+├── 06-childhood-pneumonia-xai/
 ├── agent/                 # autonomous literature and evidence workflow
 ├── docs/                  # constitution, templates, and notebook guidance
 └── tools/                 # notebook builders and source checks
