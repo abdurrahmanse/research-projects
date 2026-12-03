@@ -1,0 +1,4 @@
+split,images,NORMAL,PNEUMONIA
+train,4338,1123,3215
+val,868,225,643
+test,624,234,390
