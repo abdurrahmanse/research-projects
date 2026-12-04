@@ -1,108 +1,56 @@
 <div align="center">
 
-# Research Projects
+# Research Portfolio
 
-**Reproducible, leakage-aware machine-learning studies for health and public-sector data**
+**Interpretable machine learning · robust evaluation · responsible data science**
 
-Every project is designed to be inspectable, reproducible, and honest about uncertainty.
-
-<a href="https://github.com/abdurrahmanse/research-projects">
-  <img src="https://img.shields.io/badge/research-reproducible-2563eb?style=for-the-badge" alt="Reproducible research">
-</a>
-<a href="https://github.com/abdurrahmanse/research-projects/blob/main/docs/CONSTITUTION.md">
-  <img src="https://img.shields.io/badge/evaluation-leakage--aware-0f766e?style=for-the-badge" alt="Leakage-aware evaluation">
-</a>
+Research by [Abdur Rahman](https://github.com/abdurrahmanse)
 
 </div>
 
 ---
 
-## About
+## Profile
 
-This repository is a portfolio of self-contained research projects by **[Abdur Rahman](https://github.com/abdurrahmanse)**. The work focuses on interpretable machine learning, leakage-resistant evaluation, and responsible analysis of health-related survey and public-sector data.
+My research explores how machine-learning systems can be evaluated and interpreted responsibly across health, public-sector, and emerging technology applications. The projects below focus on meaningful validation, generalization beyond familiar data, and clear communication of uncertainty and limitations.
 
-The goal is not to produce impressive-looking scores. The goal is to make each result traceable to code, uncertainty-aware, and appropriately scoped.
+## Selected research
 
-## Projects
+### 1. [Explainable machine learning for postpartum anxiety screening](01-postpartum-anxiety-xai-hybrid/)
 
-| # | Project | Research question | Key result |
-|:--:|---|---|---|
-| 01 | [Explainable and Leakage-Aware Ensemble Learning for Postpartum Anxiety Screening](01-postpartum-anxiety-xai-hybrid/) | Which of seven models predicts a self-reported anxiety item best, and do SHAP and LIME explain the hybrid in the same way? | **98.67%** test accuracy (95% CI **97.3–99.7%**); **84.7%** on unseen answer patterns |
-| 02 | [County-level severity mix of VA disability compensation](02-va-disability-county-severity/) | How much does the share of recipients rated 70%+ vary across US counties, and can it be predicted in an unseen state? | **R² 0.41** with random folds; **0.34** with state-grouped folds |
-| 03 | [Monthly crime-report forecasting for LAPD areas](03-lapd-area-crime-forecasting/) | Can past reports forecast next-month area counts without temporal leakage, and what happens at the 2024 reporting-system transition? | Transparent 3-month mean wins; **94.74% WAPE-based forecast score**, **R² 0.891**; 2024 shift more than doubles MAE |
-| 04 | [Neuro-symbolic blood-cell classification](04-neurosymbolic-blood-cell-classification/) | Can a neuro-symbolic head classify blood-cell images as well as an ordinary neural head while exposing its reasons? | **Setup complete**: code and data smoke checks pass; real-data model results pending |
-| 05 | [Prompt-injection guardrail & cross-source generalization for agentic cybersecurity](05-agentic-prompt-injection-guardrail/) | Can tuned ML & Hybrid Stack classifiers detect prompt injections in `S-Labs` and generalize to unseen templates and `deepset` prompts? | `Hybrid Stack` wins CV (**97.76%**) and `S-Labs` test (**97.96%**, ECE **0.0056**), dropping to **77.29%** on `deepset` OOD; `LinearSVC` reaches **79.79%** OOD |
-| 06 | [Childhood pneumonia XAI](06-childhood-pneumonia-xai/) | Which deep-learning architecture detects pediatric pneumonia with leakage-aware patient grouping, and do XAI maps highlight plausible lung regions? | **Stage 1 prepared**: deduplicated patient-grouped split is complete; model training and final test results pending |
+Examines whether survey responses can predict a self-reported anxiety answer and whether SHAP and LIME provide consistent explanations. Performance is high on a conventional random split, but falls to **84.7%** on previously unseen answer patterns. This difference highlights the importance of duplicate-aware evaluation. The model is not a clinical diagnostic tool.
 
-Each project contains its own abstract, research plan, data card, notebooks, results, limitations, and reproduction instructions.
+### 2. [Geographic variation in VA disability compensation](02-va-disability-county-severity/)
 
-## Research standards
+Studies how county-level shares of recipients with high disability ratings vary, and whether demographic composition predicts those shares in unseen areas. Predictive performance falls from **R² 0.41** with random folds to **0.34** when entire states are held out; performance is weaker still for held-out regions. The source and year of the underlying data remain unconfirmed, so findings are descriptive and provisional.
 
-These projects follow the repository's [Research Tutor Constitution](docs/CONSTITUTION.md):
+### 3. [Monthly crime-report forecasting for LAPD areas](03-lapd-area-crime-forecasting/)
 
-- **Leakage-aware evaluation** — duplicates are counted, and duplicate-aware validation is reported beside standard validation.
-- **Hypotheses before results** — settings, margins, and statistical tests are specified before the main run.
-- **Uncertainty, not single splits** — repeated cross-validation and corrected confidence intervals are preferred.
-- **Honest scope** — negative, weakened, and inconclusive results remain visible.
-- **Read-only raw data** — cleaning happens in code; every dataset has a data card.
-- **Reproducibility by default** — fixed seeds and pinned dependencies are maintained per project.
+Tests whether historical monthly incident reports can forecast future reported counts across LAPD areas. A transparent three-month average outperformed the machine-learning candidates, with a 2023 mean absolute error of **48.98 incidents per area-month**. A 2024 reporting-system transition limits comparisons over time; the forecasts are not intended for policing decisions.
 
-## Quick start
+### 4. [Neuro-symbolic blood-cell classification](04-neurosymbolic-blood-cell-classification/)
 
-Each project is isolated and has its own environment:
+Explores whether a model that reasons through interpretable cell concepts can classify blood-cell images while making its decisions easier to inspect. The research plan and initial technical checks are in place; evaluation on real data and final results are still pending.
 
-```bash
-cd 01-postpartum-anxiety-xai-hybrid
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+### 5. [Prompt-injection detection and cross-source generalization](05-agentic-prompt-injection-guardrail/)
 
-Open the project's notebook in `notebooks/` and run it from top to bottom. For the autonomous evidence workflow, see the [agent guide](agent/README.md).
+Evaluates whether lightweight classifiers can identify prompt-injection attempts and generalize to a separate data source. The proposed Hybrid Stack reaches **97.96%** balanced accuracy on the in-source test set but **77.29%** on the external benchmark, demonstrating a substantial generalization gap. This is a research study, not a production security safeguard.
 
-## Repository layout
+### 6. [Explainable childhood-pneumonia classification](06-childhood-pneumonia-xai/)
 
-```text
-research-projects/
-├── 01-postpartum-anxiety-xai-hybrid/
-├── 02-va-disability-county-severity/
-├── 03-lapd-area-crime-forecasting/
-├── 04-neurosymbolic-blood-cell-classification/
-├── 05-agentic-prompt-injection-guardrail/
-├── 06-childhood-pneumonia-xai/
-├── agent/                 # autonomous literature and evidence workflow
-├── docs/                  # constitution, templates, and notebook guidance
-└── tools/                 # notebook builders and source checks
-```
+Investigates image-based pneumonia classification with patient-level evaluation and interpretable model outputs. Data preparation is complete; model training and final evaluation results have not yet been reported.
 
-Every project follows the same core structure:
+## Research themes
 
-```text
-project/
-├── README.md
-├── requirements.txt
-├── data/                  # read-only raw data and DATA_CARD.md
-├── notebooks/
-├── results/
-└── research/
-```
+- **Reliable generalization:** evaluating models across new people, response patterns, locations, time periods, and data sources.
+- **Interpretability:** examining whether explanations are stable, faithful, and useful—not merely visually persuasive.
+- **Appropriate comparisons:** including simple baselines and reporting when more complex models do not improve performance.
+- **Transparent uncertainty:** distinguishing exploratory findings from robust evidence and documenting known limitations.
 
-## Start a new project
+## Responsible interpretation
 
-1. Copy the structure from [`docs/project_template.md`](docs/project_template.md).
-2. Write the dataset data card before modelling.
-3. Define the research question, hypotheses, metric, and validation strategy.
-4. Add the project to the table above.
-5. Keep all project-specific code, data documentation, and results inside its project directory.
-
-## Responsible use
-
-Some datasets contain sensitive self-reported health information. These studies are for research and education, not clinical decision-making or individual diagnosis. Review the relevant data card and licence before using or redistributing any project data.
-
-## Contributing
-
-Issues and pull requests are welcome. Please keep changes focused, preserve reproducibility, and follow the research standards above. For substantial changes, open an issue first so the intended research or engineering scope is clear.
+These studies are intended for research and education. Their results should not be used on their own for clinical diagnosis, disability decisions, policing, or production security decisions. Please consult each project's data documentation and limitations before interpreting or reusing its findings.
 
 ## Contact
 
-Review each project's data card before using or redistributing its data. If this work is useful, a ⭐ on [GitHub](https://github.com/abdurrahmanse/research-projects) helps others discover it.
+Visit [my GitHub profile](https://github.com/abdurrahmanse) to learn more about these projects.
