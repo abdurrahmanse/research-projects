@@ -2,6 +2,7 @@
 # ### Step 1: Import Libraries
 
 # %%
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import hashlib
 import random
@@ -27,7 +28,7 @@ from torchvision import transforms
 SEED = 42
 IMG_SIZE = 224
 BATCH_SIZE = 64
-EPOCHS = 5
+EPOCHS = 4
 LR = 3e-4
 DATA_DIR = Path("../data/secondary/Pediatric Chest X-ray Pneumonia")
 RESULTS = Path("../results")
@@ -156,7 +157,8 @@ eval_tf = transforms.Compose([transforms.ToTensor(), transforms.Normalize(MEAN, 
 
 class XRayDataset(Dataset):
     def __init__(self, frame, tf):
-        self.imgs = [Image.open(p).convert("RGB").resize((IMG_SIZE, IMG_SIZE)) for p in frame["path"]]
+        with ThreadPoolExecutor() as ex:
+            self.imgs = list(ex.map(lambda p: Image.open(p).convert("RGB").resize((IMG_SIZE, IMG_SIZE)), frame["path"]))
         self.labels, self.tf = frame["label"].tolist(), tf
     def __len__(self):
         return len(self.imgs)
