@@ -106,3 +106,7 @@ cd notebooks && jupyter lab postpartum_anxiety_xai_study.ipynb     # Run All, ab
 ## Ethics
 
 The data contain self-reported mental-health answers, including a suicide-related question. The model is a research result, not a diagnostic tool.
+
+## License
+
+The project code and documentation are licensed under the MIT License. This does not change the license of the dataset; see [data/DATA_CARD.md](data/DATA_CARD.md) for its separately reported license status.
